@@ -35,7 +35,8 @@
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "shots": "node scripts/screenshots.mjs",
-    "optimize:img": "node scripts/optimize-images.mjs"
+    "optimize:img": "node scripts/optimize-images.mjs",
+    "eval:router": "node scripts/eval-router.mjs"
   },
   "eslintConfig": {
     "extends": [

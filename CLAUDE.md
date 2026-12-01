@@ -210,6 +210,11 @@ Chaque étape est horodatée et la trace part dans les logs (visible sur `/admin
   sont embeddés qu'une fois par visite (avant : à chaque message).
 - 👍/👎 sous chaque réponse → `POST /assistant/feedback`.
 
+**Boucle d'affinage du routeur** : `npm run export:logs` (dans `server-llm`) →
+`exports/analysis-*.md` (zone grise, hors_scope, 👎…) → ajouter les messages
+mal routés à `scripts/router-eval.json` → `npm run eval:router` (vrais
+embeddings de prod) → enrichir `intents.config.js` → relancer jusqu'à 0 ❌.
+
 **Worker** `api-llm` (Cloudflare, `api-llm.creachtheo.fr`, **hors de ce repo** :
 `E:\Projets SSD\server-llm`, pas sous git). Le client envoie l'alias
 `model: "assistant"` (réponses) / `"assistant-aux"` (classifieur, relances) :

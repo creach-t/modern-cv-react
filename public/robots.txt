@@ -1,7 +1,8 @@
 # https://www.robotstxt.org/robotstxt.html
-# Site public sans espace privé : tout est explorable.
+# Tout est explorable, sauf /admin (pilotage de l'assistant, sans intérêt pour un robot).
 # /data/*.json est volontairement autorisé : le rendu du site en dépend.
 User-agent: *
 Allow: /
+Disallow: /admin
 
 Sitemap: https://creachtheo.fr/sitemap.xml

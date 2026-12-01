@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Sparkles, X, Send, Bot, Trash2, Check, Play, Square } from "lucide-react";
+import { Sparkles, X, Send, Bot, Trash2, Check, Play, Square, ThumbsUp, ThumbsDown } from "lucide-react";
 import { useColor } from "../../contexts/ColorContext";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { useOS } from "../../os/osContext";
 import { useData } from "../../os/data/DataContext";
-import { streamChat, isAIConfigured, MODEL_LABEL } from "./aiClient";
+import { streamChat, isAIConfigured, MODEL_LABEL, modelLabel, postLog, postFeedback } from "./aiClient";
+import { loadTuning, matchCorrections, augmentPrompt } from "./tuning";
+import { createTrace, postCheckReply, FALLBACK_REPLY, sessionId } from "./workflow";
 import { INTROS, SUGGESTION_POOL } from "./persona";
 import { classifyIntent } from "./intentRouter";
 import { resolveHandler } from "./intentHandlers";
@@ -31,6 +33,8 @@ const MAX_HISTORY = 8;
 const STORE_MAX = 40;
 const STORAGE_KEY = "studio_chat_v1";
 const ROLES = ["user", "assistant", "action"];
+const newKey = () => Math.random().toString(36).slice(2, 10);
+const round2 = (n) => (typeof n === "number" ? Math.round(n * 100) / 100 : n);
 
 // --- Mode veille (worker IA Cloudflare limité) ---
 const SLEEP_KEY = "studio_ai_sleep";
@@ -89,7 +93,13 @@ const loadHistory = () => {
     if (!Array.isArray(raw)) return [];
     return raw
       .filter((m) => m && ROLES.includes(m.role) && typeof m.content === "string")
-      .map((m) => ({ role: m.role, content: m.content.slice(0, 2000) }))
+      .map((m) => ({
+        role: m.role,
+        content: m.content.slice(0, 2000),
+        ...(m.key ? { key: m.key } : {}),
+        ...(m.logId ? { logId: m.logId } : {}),
+        ...(m.rating ? { rating: m.rating } : {}),
+      }))
       .slice(-STORE_MAX);
   } catch {
     return [];
@@ -100,7 +110,13 @@ const saveHistory = (messages) => {
     const clean = messages
       .filter((m) => m.content && ROLES.includes(m.role))
       .slice(-STORE_MAX)
-      .map((m) => ({ role: m.role, content: String(m.content).slice(0, 2000) }));
+      .map((m) => ({
+        role: m.role,
+        content: String(m.content).slice(0, 2000),
+        ...(m.key ? { key: m.key } : {}),
+        ...(m.logId ? { logId: m.logId } : {}),
+        ...(m.rating ? { rating: m.rating } : {}),
+      }));
     localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
   } catch {
     /* ignore */
@@ -113,6 +129,10 @@ const COPY = {
     title: "L'assistant de Théo",
     subtitle: "Malin, concis, et il pilote la page",
     poweredBy: "Propulsé par",
+    privacy: "Échanges anonymes conservés 30 j pour améliorer l'assistant",
+    helpful: "Réponse utile",
+    notHelpful: "Réponse à côté",
+    thanks: "Merci, c'est noté",
     placeholder: "Votre question…",
     clear: "Effacer la discussion",
     confirm: "Confirmer",
@@ -142,6 +162,10 @@ const COPY = {
     title: "Théo's assistant",
     subtitle: "Sharp, concise, and it drives the page",
     poweredBy: "Powered by",
+    privacy: "Anonymous chats kept 30 days to improve the assistant",
+    helpful: "Helpful answer",
+    notHelpful: "Off the mark",
+    thanks: "Thanks, noted",
     placeholder: "Your question…",
     clear: "Clear conversation",
     confirm: "Confirm",
@@ -199,6 +223,9 @@ const AssistantWidget = () => {
   const [suggestions, setSuggestions] = useState(() => pickN(SUGGESTION_POOL.fr, 4));
   const [followUps, setFollowUps] = useState([]); // relances contextuelles après chaque réponse
   const [sleepUntil, setSleepUntil] = useState(readSleep);
+  // Modèle réellement utilisé au dernier tour (en-tête X-Model du Worker) :
+  // le libellé "Propulsé par" suit les changements faits dans /admin.
+  const [modelUsed, setModelUsed] = useState(null);
   const reqTimes = useRef([]);
   const abortRef = useRef(null);
   // Mémoire contextuelle (légère) : dernier projet montré, pour résoudre
@@ -239,6 +266,12 @@ const AssistantWidget = () => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
   }, [messages, open, pending, flow]);
   useEffect(() => { if (open) setTimeout(() => inputRef.current?.focus(), 150); }, [open]);
+  // Précharge la config à chaud à l'ouverture : libellé du vrai modèle tout
+  // de suite, et 1er message plus rapide (config déjà en cache).
+  useEffect(() => {
+    if (!open || !isAIConfigured()) return;
+    loadTuning().then((tu) => setModelUsed((cur) => cur || tu.config.model || null));
+  }, [open]);
   useEffect(() => saveHistory(messages), [messages]);
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -301,15 +334,29 @@ const AssistantWidget = () => {
     }
   };
 
+  // Sur mobile, le panneau du chat prend presque tout l'écran (voir la classe
+  // w-[calc(100vw-1.5rem)] plus bas) : après une navigation vers une section
+  // ou un projet, il cache justement ce qu'on vient de demander à voir. On le
+  // referme avec un court délai pour laisser la pastille de confirmation
+  // s'afficher brièvement avant que le scroll ne devienne visible.
+  const closeOnMobileAfterNav = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 640) {
+      setTimeout(() => setOpen(false), 400);
+    }
+  };
+
   const runAction = (name, arg, opts = {}) => {
     switch (name) {
       case "launch_os": setMode("os"); break;
       case "goto":
-        if (ACTION_SECTIONS.includes(arg))
+        if (ACTION_SECTIONS.includes(arg)) {
           document.getElementById(arg)?.scrollIntoView({ behavior: "smooth" });
+          if (!opts.suppressMobileClose) closeOnMobileAfterNav();
+        }
         break;
       case "project":
         document.getElementById(`project-${arg}`)?.scrollIntoView({ behavior: "smooth" });
+        if (!opts.suppressMobileClose) closeOnMobileAfterNav();
         break;
       case "visit": {
         const p = (data?.projects || []).find((x) => x.id === arg);
@@ -357,13 +404,20 @@ const AssistantWidget = () => {
       setPending({ ...s, flow: true });
       return;
     }
-    runAction(s.name, s.arg); // laisse une pastille (trace de l'action)
+    // Ne ferme sur mobile qu'à la DERNIÈRE étape d'un parcours guidé : sinon
+    // le panneau se referme après la 1re étape et le bouton "étape suivante"
+    // (qui vit dans ce panneau) devient inaccessible sans le rouvrir.
+    const isLastStep = flow.index === flow.steps.length - 1;
+    runAction(s.name, s.arg, { suppressMobileClose: !isLastStep }); // laisse une pastille (trace de l'action)
     pushNote(s.note);
     advanceFlow();
   };
 
   const confirmPending = () => {
     if (!pending) return;
+    // Pas de suppressMobileClose ici : pending.name est toujours download_cv
+    // ou visit (CONFIRM_ACTIONS), jamais goto/project — closeOnMobileAfterNav()
+    // n'est de toute façon jamais atteint pour ces deux actions.
     runAction(pending.name, pending.arg); // pastille = trace de l'action
     if (pending.flow) { pushNote(pending.note); advanceFlow(); }
     setPending(null);
@@ -435,6 +489,23 @@ const AssistantWidget = () => {
     });
   };
 
+  // Met à jour LE message assistant identifié par `key` (stable même si
+  // d'autres messages — pastilles, notes — sont ajoutés entre-temps).
+  const patchByKey = (key, patch) =>
+    setMessages((m) =>
+      m.map((x) => (x.key === key ? { ...x, ...(typeof patch === "function" ? patch(x) : patch) } : x))
+    );
+
+  const rate = (msg, rating) => {
+    if (!msg.logId || msg.rating) return;
+    patchByKey(msg.key, { rating });
+    postFeedback(msg.logId, rating);
+  };
+
+  /**
+   * Workflow d'un tour (tracé, voir workflow.js) :
+   * config → classify → handler → corrections → generate → postcheck → log.
+   */
   const send = async (text) => {
     const content = (text ?? input).replace(ACTION_RE, "").trim().slice(0, MAX_INPUT);
     if (!content || loading || sleeping) return;
@@ -471,7 +542,17 @@ const AssistantWidget = () => {
 
     const controller = new AbortController();
     abortRef.current = controller;
+    const trace = createTrace();
+    const key = newKey();
     let placeholderAdded = false;
+    // Ce qui part dans les logs à la fin du tour (quoi qu'il arrive).
+    const log = { session: sessionId(), lang: language, message: content, status: "ok" };
+
+    const addPlaceholder = () => {
+      placeholderAdded = true;
+      setMessages((m) => [...m, { role: "assistant", content: "", key }]);
+    };
+    const appendToken = (tok) => patchByKey(key, (x) => ({ content: x.content + tok }));
 
     try {
       // Contexte pour la zone grise du routeur (voir intentClassifierLLM.js) :
@@ -481,11 +562,27 @@ const AssistantWidget = () => {
         .filter((m) => m.role === "user" || m.role === "assistant")
         .slice(-4)
         .map((m) => ({ role: m.role, content: stripActions(m.content) }));
-      const routing = await classifyIntent(content, language, {
-        signal: controller.signal,
-        history: classifyHistory,
-        data,
-      });
+      // Config à chaud et classification en parallèle (config en cache 60 s).
+      const [tuning, routing] = await Promise.all([
+        loadTuning({ signal: controller.signal }),
+        classifyIntent(content, language, {
+          signal: controller.signal,
+          history: classifyHistory,
+          data,
+        }),
+      ]);
+      Object.assign(log, { intent: routing.intent, confidence: routing.confidence, method: routing.method });
+      trace.step("classify", { intent: routing.intent, confidence: round2(routing.confidence), method: routing.method });
+
+      // Interrupteur global (/admin) : message de maintenance, aucun appel LLM.
+      if (tuning.config.enabled === false) {
+        const msg = tuning.config.maintenanceMessage?.[language] || t.errors.unavailable;
+        addPlaceholder();
+        await typeOut(msg, { onToken: appendToken, signal: controller.signal });
+        Object.assign(log, { route: "maintenance", reply: msg });
+        return;
+      }
+
       const ctx = {
         message: content,
         language,
@@ -505,6 +602,7 @@ const AssistantWidget = () => {
       };
       const result = resolveHandler(routing.intent, ctx);
       if (result.meta?.projectId) lastProjectRef.current = result.meta.projectId;
+      trace.step("handler", { type: result.type });
 
       if (result.type === "deterministic") {
         // Aucun texte streamé : le message utilisateur est déjà affiché (écho
@@ -512,6 +610,7 @@ const AssistantWidget = () => {
         // (runAction / applySteps).
         applySteps(result.steps);
         const stepNames = result.steps.map((s) => (s.arg ? `${s.name}:${s.arg}` : s.name)).join(", ");
+        Object.assign(log, { route: "deterministic", reply: `[${stepNames || routing.intent}]` });
         triggerFollowUps({
           historyForFollowUps: history
             .filter((m) => m.role === "user" || m.role === "assistant")
@@ -525,50 +624,71 @@ const AssistantWidget = () => {
         return;
       }
 
-      // result.type === "llm" : même pipeline de streaming/parsing qu'avant,
-      // mais avec un prompt système réduit au contexte de l'intention (voir
-      // intentHandlers/*.js).
-      placeholderAdded = true;
-      setMessages((m) => [...m, { role: "assistant", content: "" }]);
-
-      const apiMessages = [
-        { role: "system", content: result.systemPrompt },
-        ...history
-          .filter((m) => m.role === "user" || m.role === "assistant")
-          .slice(-MAX_HISTORY)
-          .map((m) => ({ role: m.role, content: stripActions(m.content) })),
-      ];
-
-      const full = await streamChat({
-        messages: apiMessages,
-        signal: controller.signal,
-        onToken: (tok) => {
-          setMessages((m) => {
-            const next = [...m];
-            const last = next[next.length - 1];
-            if (last?.role === "assistant") next[next.length - 1] = { ...last, content: last.content + tok };
-            return next;
-          });
-        },
+      // Réponses validées depuis /admin : servie telle quelle si très proche,
+      // sinon injectée en exemple prioritaire dans le prompt.
+      const corr = await matchCorrections(content, language, tuning, { signal: controller.signal });
+      trace.step("corrections", {
+        best: round2(corr.best),
+        direct: corr.direct?.id ?? null,
+        examples: corr.examples.map((c) => c.id),
       });
+
+      addPlaceholder();
+      let full;
+      if (corr.direct) {
+        full = corr.direct.answer;
+        await typeOut(stripActions(normalizeTags(full)), { onToken: appendToken, signal: controller.signal });
+        Object.assign(log, { route: "correction", correctionId: corr.direct.id });
+        trace.step("generate", { source: "correction", id: corr.direct.id });
+      } else {
+        // result.type === "llm" : prompt système réduit au contexte de
+        // l'intention (intentHandlers/*.js) + réglages à chaud (tuning.js).
+        const apiMessages = [
+          { role: "system", content: augmentPrompt(result.systemPrompt, language, tuning, corr.examples) },
+          ...history
+            .filter((m) => m.role === "user" || m.role === "assistant")
+            .slice(-MAX_HISTORY)
+            .map((m) => ({ role: m.role, content: stripActions(m.content) })),
+        ];
+        let usedModel = null;
+        full = await streamChat({
+          messages: apiMessages,
+          signal: controller.signal,
+          onMeta: ({ model }) => {
+            usedModel = model;
+            if (model) setModelUsed(model);
+          },
+          onToken: appendToken,
+        });
+        Object.assign(log, { route: "llm", model: usedModel });
+        trace.step("generate", { model: usedModel, chars: full.length });
+      }
 
       const norm = normalizeTags(full);
+      const steps = TOUR_RE.test(norm) ? null : parseSteps(norm, projectIds);
+      let visible = stripActions(norm);
 
-      setMessages((m) => {
-        const next = [...m];
-        const last = next[next.length - 1];
-        if (last?.role === "assistant") next[next.length - 1] = { ...last, content: stripActions(norm) };
-        return next;
-      });
+      // Contrôle qualité : réponse vide ou fuite du prompt → réponse de repli
+      // honnête plutôt qu'un blanc ou des bouts d'instructions internes.
+      const check = postCheckReply(visible, steps ? steps.length : 1);
+      trace.step("postcheck", { ok: check.ok, issue: check.issue });
+      if (!check.ok) {
+        visible = FALLBACK_REPLY[language] || FALLBACK_REPLY.fr;
+        Object.assign(log, { status: "empty", error: check.issue });
+      }
+      patchByKey(key, { content: visible });
+      log.reply = check.ok ? visible : `${visible}\n---\n[brut] ${full}`;
 
-      if (TOUR_RE.test(norm)) {
-        const steps = buildTour();
-        if (steps.length) setFlow({ steps, index: 0 });
-      } else {
-        applySteps(parseSteps(norm, projectIds));
+      if (check.ok) {
+        if (steps === null) {
+          const tour = buildTour();
+          if (tour.length) setFlow({ steps: tour, index: 0 });
+        } else {
+          applySteps(steps);
+        }
       }
       triggerFollowUps({
-        historyForFollowUps: [...history, { role: "assistant", content: stripActions(norm) }]
+        historyForFollowUps: [...history, { role: "assistant", content: visible }]
           .filter((m) => m.role === "user" || m.role === "assistant")
           .slice(-4)
           .map((m) => ({ role: m.role, content: stripActions(m.content) })),
@@ -578,34 +698,40 @@ const AssistantWidget = () => {
       });
     } catch (err) {
       if (err.name === "AbortError") {
+        log.status = "aborted";
         // Stop utilisateur : ne pas laisser de bulle assistant vide, et garder
         // le partiel éventuel (nettoyé de tout tag) plutôt qu'un blanc. Rien à
         // nettoyer si l'arrêt est survenu avant le streaming (classification).
         if (placeholderAdded) {
-          setMessages((m) => {
-            const next = [...m];
-            const last = next[next.length - 1];
-            if (last?.role === "assistant") {
-              const clean = stripActions(last.content);
-              if (clean) next[next.length - 1] = { ...last, content: clean };
-              else next.pop();
-            }
-            return next;
-          });
+          setMessages((m) =>
+            m
+              .map((x) => (x.key === key ? { ...x, content: stripActions(x.content) } : x))
+              .filter((x) => x.key !== key || x.content)
+          );
         }
         return;
       }
+      Object.assign(log, {
+        status: "error",
+        route: log.route || "error",
+        error: `${err.kind || "error"}: ${err.message}`,
+      });
+      trace.step("error", { kind: err.kind || "error", status: err.status || null });
       if (err.kind === "quota") enterSleep(QUOTA_COOLDOWN);
       const msg = err.kind === "quota" ? t.sleep : t.errors[err.kind] || t.errors.error;
       setMessages((m) => {
-        const next = [...m];
-        const last = next[next.length - 1];
-        if (placeholderAdded && last?.role === "assistant" && !last.content) next[next.length - 1] = { ...last, content: msg };
-        else next.push({ role: "assistant", content: msg });
-        return next;
+        if (placeholderAdded && m.some((x) => x.key === key && !x.content)) {
+          return m.map((x) => (x.key === key ? { ...x, content: msg } : x));
+        }
+        return [...m, { role: "assistant", content: msg }];
       });
     } finally {
       setLoading(false);
+      // Journalisation (best effort, n'attend rien) : l'id renvoyé active le 👍/👎.
+      const status = log.status;
+      postLog({ ...log, latencyMs: trace.elapsed(), trace: trace.toJSON() }).then((id) => {
+        if (id && placeholderAdded && status === "ok") patchByKey(key, { logId: id });
+      });
     }
   };
 
@@ -679,8 +805,9 @@ const AssistantWidget = () => {
                 );
               }
               const display = m.role === "assistant" ? stripActions(m.content) : m.content;
+              const canRate = m.role === "assistant" && m.logId && !(loading && i === messages.length - 1);
               return (
-                <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+                <div key={i} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
                   <div
                     className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${
                       m.role === "user" ? "rounded-tr-sm text-black" : "rounded-tl-sm bg-white/[0.06] text-gray-200"
@@ -696,6 +823,34 @@ const AssistantWidget = () => {
                         </span>
                       ) : null)}
                   </div>
+                  {canRate && (
+                    <div className="mt-1 flex items-center gap-1 pl-1 text-gray-600">
+                      {m.rating ? (
+                        <span className="text-[10px]">
+                          {m.rating === 1 ? "👍" : "👎"} {t.thanks}
+                        </span>
+                      ) : (
+                        <>
+                          <button
+                            onClick={() => rate(m, 1)}
+                            className="rounded p-1 hover:bg-white/5 hover:text-gray-300"
+                            aria-label={t.helpful}
+                            title={t.helpful}
+                          >
+                            <ThumbsUp className="h-3 w-3" />
+                          </button>
+                          <button
+                            onClick={() => rate(m, -1)}
+                            className="rounded p-1 hover:bg-white/5 hover:text-gray-300"
+                            aria-label={t.notHelpful}
+                            title={t.notHelpful}
+                          >
+                            <ThumbsDown className="h-3 w-3" />
+                          </button>
+                        </>
+                      )}
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -808,8 +963,9 @@ const AssistantWidget = () => {
             </div>
             <div className="mt-1.5 flex items-center justify-center gap-1 text-[10px] text-gray-600">
               <Sparkles className="h-2.5 w-2.5" style={{ color: `${secondaryColor}99` }} />
-              <span>{t.poweredBy} {MODEL_LABEL}</span>
+              <span>{t.poweredBy} {modelUsed ? modelLabel(modelUsed) : MODEL_LABEL}</span>
             </div>
+            <div className="mt-0.5 text-center text-[9px] text-gray-700">{t.privacy}</div>
           </div>
         </div>
       )}

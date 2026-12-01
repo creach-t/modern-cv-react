@@ -28,6 +28,23 @@ describe("classifyIntent (lexical fallback, cas non ambigus)", () => {
   });
 });
 
+describe('classifyIntent — "montre-moi" ne doit pas biaiser vers les projets (régression)', () => {
+  afterEach(() => jest.clearAllMocks());
+
+  // Bug rapporté : "montre-moi X" est la formulation de TOUS les exemples
+  // project_show/project_info, donc n'importe quel "montre-moi ses ..." tirait
+  // vers les projets même quand le sujet était le parcours/les compétences —
+  // le LLM finissait par sortir un tag projet au hasard, faute de grounding.
+  test.each([
+    ["montre moi ses experiences", "journey"],
+    ["montre-moi son parcours", "journey"],
+    ["montre-moi ses compétences", "skills_experience"],
+  ])('"%s" -> %s', async (message, expected) => {
+    const result = await classifyIntent(message, "fr");
+    expect(result.intent).toBe(expected);
+  });
+});
+
 describe("classifyIntent — hors_scope (off-topic et tentatives de manipulation)", () => {
   afterEach(() => jest.clearAllMocks());
 

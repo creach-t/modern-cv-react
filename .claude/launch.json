@@ -6,6 +6,13 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["start"],
       "port": 3000
+    },
+    {
+      "name": "cra-dev-local-worker",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["start"],
+      "env": { "REACT_APP_LLM_API_URL": "http://127.0.0.1:8787", "BROWSER": "none", "PORT": "3001" },
+      "port": 3001
     }
   ]
 }

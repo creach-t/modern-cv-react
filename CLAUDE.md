@@ -198,12 +198,40 @@ dédié (`intentHandlers/*.js`) répond ensuite :
 - **Questions ouvertes** : prompt LLM réduit au strict contexte de
   l'intention (`promptFragments.js`), jamais le persona complet.
 
-Modèle : Llama 3.1 8B (Cloudflare Workers AI, `api-llm.creachtheo.fr`, **hors
-de ce repo**). Ce Worker doit exposer `/chat` (existant) **et `/embed`**
-(embeddings pour la classification — cf. `aiClient.js`) ; sans `/embed`, le
-client retombe automatiquement sur une similarité lexicale, aucune casse.
+**Workflow d'un tour** (`AssistantWidget.send`, tracé par `workflow.js`) :
+`config à chaud ∥ classify → handler → corrections → generate → postcheck → log`.
+Chaque étape est horodatée et la trace part dans les logs (visible sur `/admin`).
+- `tuning.js` : config + **corrections** (réponses validées) lues sur le Worker
+  (cache 60 s). Similarité ≥ `correctionDirect` (0,9) → réponse servie telle
+  quelle, sans LLM ; ≥ `correctionExample` (0,5) → injectée en exemple dans le prompt.
+- `postCheckReply` : réponse vide ou fuite du prompt → réponse de repli honnête
+  (statut `empty` dans les logs, avec la sortie brute).
+- `embeddings.js` met en cache les vecteurs : les ~100 exemples d'intentions ne
+  sont embeddés qu'une fois par visite (avant : à chaque message).
+- 👍/👎 sous chaque réponse → `POST /assistant/feedback`.
 
-> ⚠️ Le modèle 8B invente encore occasionnellement un détail précis mais
-> faux (préférence, statut temps réel, fait géographique) malgré les
-> garde-fous anti-fabrication du prompt. Ce n'est pas un problème
-> définitivement réglé — à retester après tout changement de prompt.
+**Worker** `api-llm` (Cloudflare, `api-llm.creachtheo.fr`, **hors de ce repo** :
+`E:\Projets SSD\server-llm`, pas sous git). Le client envoie l'alias
+`model: "assistant"` (réponses) / `"assistant-aux"` (classifieur, relances) :
+le Worker les résout depuis sa config D1, avec **chaîne de repli** si le modèle
+tombe. Routes : `/chat`, `/embed`, `/health/model` (le modèle répond-il ?
+cache 5 min), `/assistant/config|log|feedback` (clé publique),
+`/admin/*` (secret `ADMIN_KEY`). Logs D1 purgés à 30 jours (cron).
+
+**`/admin`** (`src/admin/`, chargé à part, `noindex`) : santé du modèle, stats,
+conversations en direct avec trace, bouton « Corriger » → correction, réglages
+à chaud (modèle, repli, température, tokens, seuils, consignes de prompt,
+interrupteur de maintenance), export JSONL (base d'un futur LoRA).
+
+> ⚠️ Panne du 2026-11-20 : Cloudflare a **retiré Llama 3.1 8B** ; l'alias `fast`
+> pointe depuis sur Llama 3.2 3B (bien plus faible). Défaut actuel : **Mistral
+> Small 3.1 24B**. Si un modèle est retiré à nouveau, la chaîne de repli prend
+> le relais et l'erreur apparaît dans `/admin` (source `worker`).
+
+> ⚠️ Bug SSE corrigé (2026-12) : Workers AI envoie parfois `response` en
+> **nombre** dans le flux ; `json.response || ""` jetait les « 0 » (« 2024 » →
+> « 224 »). Toujours lire `choices[0].delta.content` (`sseToken()` dans `aiClient.js`).
+
+> ⚠️ Le modèle invente encore occasionnellement un détail précis mais faux.
+> Le levier n'est plus le prompt seul : repérer la réponse dans `/admin`
+> (👎 visiteurs), puis « Corriger ».

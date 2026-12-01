@@ -12,6 +12,9 @@ Titre: Développeur web full-stack JavaScript (React / Node.js)
 Localisation: Saint-Maur-des-Fossés, Val-de-Marne (94), Île-de-France ; présentiel proche, hybride IDF ou full remote
 Dispo: cherche un CDI, sous ~1 mois (préavis Tecnomat)
 
+AUTO-HÉBERGEMENT (s'applique à TOUS ses projets en ligne, ce portfolio compris)
+Théo héberge lui-même ses projets sur son propre serveur (VPS) : chaque projet tourne dans son conteneur Docker, derrière un reverse proxy Traefik (HTTPS automatique), déployé par une CI/CD GitHub Actions (tests, build de l'image, déploiement). Supervision avec Grafana et Prometheus.
+
 CE PORTFOLIO
 Easter egg : « creachOS », un OS de dev qui boote dans le navigateur (tu peux le lancer via l'action launch_os).
 

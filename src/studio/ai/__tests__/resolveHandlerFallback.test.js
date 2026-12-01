@@ -19,9 +19,12 @@ describe("resolveHandler — repli quand un handler déterministe ne trouve pas 
     const ctx = { message: "bla bla bla", language: "fr", data, state: {} };
     const result = resolveHandler("nav_section", ctx);
     expect(result.type).toBe("llm");
-    // "PROJETS" apparaît toujours dans le socle commun (règles d'action) ;
-    // ce qui distingue project_info, c'est le VRAI contenu de projectsFacts().
+    // faq_general (repli universel) porte profil + parcours + compétences +
+    // projets condensés : c'est le contexte le plus large, pour ne rien
+    // laisser à inventer (cf. faqGeneral.js). project_info, lui, n'a pas le parcours.
     const factsSection = result.systemPrompt.split("=== FAITS")[1];
-    expect(factsSection).not.toContain("VectoKid");
+    expect(factsSection).toContain("PARCOURS");
+    expect(factsSection).toContain("COMPÉTENCES");
+    expect(factsSection).toContain("VectoKid");
   });
 });

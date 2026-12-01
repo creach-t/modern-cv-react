@@ -1,4 +1,4 @@
-import { buildScopedPrompt, profileFacts, skillsFacts, journeyFacts } from "../promptFragments";
+import { buildScopedPrompt, profileFacts, skillsFacts, journeyFacts, projectsFacts } from "../promptFragments";
 
 /**
  * Questions générales (dispo, contact, localisation, « pourquoi l'embaucher »…)
@@ -10,6 +10,7 @@ import { buildScopedPrompt, profileFacts, skillsFacts, journeyFacts } from "../p
  * Le parcours est inclus : sans lui, une question générale qui touche à
  * l'expérience (« il a déjà managé ? ») laissait le modèle combler le vide en
  * inventant (stagiaires, lead dev open-source… vu en prod le 2026-12-01).
+ * Idem pour les projets (liste condensée) : « pourquoi l'embaucher » les cite.
  */
 export const resolve = ({ language, data, state }) => ({
   type: "llm",
@@ -17,5 +18,6 @@ export const resolve = ({ language, data, state }) => ({
     profileFacts(),
     journeyFacts(data, language),
     skillsFacts(data, language),
+    projectsFacts(data, language),
   ]),
 });

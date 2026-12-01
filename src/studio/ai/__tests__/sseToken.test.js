@@ -1,4 +1,21 @@
-import { sseToken } from "../aiClient";
+import { sseToken, responseText } from "../aiClient";
+
+// Régression : le classifieur de zone grise tombait toujours en hors_scope
+// parce que Workers AI renvoie `response` en objet pour une sortie JSON.
+describe("responseText", () => {
+  test("objet / tableau JSON re-sérialisés", () => {
+    expect(JSON.parse(responseText({ intent: "journey", confidence: 0.9 }))).toEqual({
+      intent: "journey",
+      confidence: 0.9,
+    });
+    expect(JSON.parse(responseText(["a", "b"]))).toEqual(["a", "b"]);
+  });
+  test("texte et valeurs simples", () => {
+    expect(responseText("ok")).toBe("ok");
+    expect(responseText(0)).toBe("0");
+    expect(responseText(null)).toBe("");
+  });
+});
 
 // Régression : les « 0 » disparaissaient des réponses (« 2024 » → « 224 »)
 // parce que Workers AI envoie parfois `response` en nombre ou vide.

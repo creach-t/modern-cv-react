@@ -89,6 +89,17 @@ const errorMessage = (status) => {
 };
 
 /**
+ * Texte d'une réponse non-streamée. ⚠️ Workers AI parse lui-même une sortie
+ * qui ressemble à du JSON et renvoie alors `response` en OBJET (ou tableau) :
+ * `String(obj)` donnait "[object Object]", si bien que le classifieur de zone
+ * grise et les suggestions de relance échouaient systématiquement.
+ */
+export const responseText = (r) => {
+  if (r == null) return "";
+  return typeof r === "string" ? r : typeof r === "object" ? JSON.stringify(r) : String(r);
+};
+
+/**
  * Extrait le texte d'un chunk SSE de Workers AI.
  *
  * ⚠️ Bug réel (2026-12) : sur certains modèles (Mistral Small, Llama 3.2…),
@@ -141,7 +152,7 @@ export const streamChat = async ({
   // Pas de flux lisible → fallback non-stream
   if (!res.body || !res.body.getReader) {
     const data = await res.json();
-    const text = data.response == null ? "" : String(data.response);
+    const text = responseText(data.response);
     onToken?.(text);
     return text;
   }
@@ -199,7 +210,7 @@ export const chatOnce = async ({ messages, model = AUX_MODEL, signal, maxTokens 
     throw err;
   }
   const data = await res.json();
-  return data.response == null ? "" : String(data.response);
+  return responseText(data.response);
 };
 
 /**

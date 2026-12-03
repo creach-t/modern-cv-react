@@ -67,6 +67,26 @@ const rgbToHsl = ({ r, g, b }) => {
   return { h: h * 60, s, l };
 };
 
+const hueDistance = (h1, h2) => {
+  const d = Math.abs(h1 - h2) % 360;
+  return d > 180 ? 360 - d : d;
+};
+
+/**
+ * Deux hex sont "la même couleur" pour un visiteur si leurs teintes sont
+ * proches, même si les codes diffèrent exactement — utilisé pour qu'un
+ * tirage aléatoire (bouton couleur, pas de nom précis) ne retombe pas sur un
+ * ton visuellement indiscernable de la couleur déjà active (voir
+ * intentHandlers/actionUI.js : la comparaison stricte par égalité de hex ne
+ * suffit pas, un nouveau tirage dans la même famille de teinte passe inaperçu).
+ */
+export const sameColorFamily = (hexA, hexB, tolerance = 20) => {
+  if (!hexA || !hexB) return false;
+  const { h: h1 } = rgbToHsl(hexToRgb(hexA));
+  const { h: h2 } = rgbToHsl(hexToRgb(hexB));
+  return hueDistance(h1, h2) <= tolerance;
+};
+
 const HUE_FAMILIES = [
   [15, { fr: "rouge", en: "red" }],
   [45, { fr: "orange", en: "orange" }],

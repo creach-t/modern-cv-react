@@ -33,6 +33,10 @@ export const COLOR_NAMES = {
   bleu: "#2563EB", blue: "#2563EB", ciel: "#38BDF8", sky: "#38BDF8",
   rouge: "#DC2626", red: "#DC2626", vert: "#16A34A", green: "#16A34A",
   orange: "#F97316", rose: "#EC4899", pink: "#EC4899",
+  // clin d'œil récurrent des visiteurs ("couleur tecnomat") : couleur de la
+  // marque, orange — sans cette entrée resolveColor() échoue et le handler
+  // bascule sur un hex ALÉATOIRE (confus pour qui a demandé un nom précis).
+  tecnomat: "#F97316",
   jaune: "#EAB308", yellow: "#EAB308", cyan: "#06B6D4", turquoise: "#06B6D4",
   indigo: "#6366F1", corail: "#FF6F61", coral: "#FF6F61",
   magenta: "#D946EF", or: "#D4AF37", gold: "#D4AF37",

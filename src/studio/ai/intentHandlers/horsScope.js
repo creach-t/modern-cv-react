@@ -1,4 +1,4 @@
-import { buildMicroPrompt } from "../promptFragments";
+import { buildMicroPrompt, profileFacts } from "../promptFragments";
 import { logHorsScope } from "../horsScopeLog";
 
 const INSTRUCTION = {
@@ -10,9 +10,12 @@ const INSTRUCTION = {
  * Refus généré par un passage LLM léger (pas de pool figé) + journalisation.
  * La CLASSIFICATION hors_scope reste décidée en amont par le routeur
  * (embeddings + classifieur JSON) — ce handler ne fait QUE formuler le refus.
+ * profileFacts() (compact) est injecté pour le même motif que meta.js : sans
+ * grounding minimal, une insulte/provocation classée hors_scope pousse le
+ * modèle à inventer un détail plausible sur Théo pour "rebondir" dans la blague.
  */
 export const resolve = ({ message, language, routing }) => {
   logHorsScope(message, routing);
   const lang = language === "en" ? "en" : "fr";
-  return { type: "llm", systemPrompt: buildMicroPrompt(language, INSTRUCTION[lang]) };
+  return { type: "llm", systemPrompt: buildMicroPrompt(language, INSTRUCTION[lang], profileFacts()) };
 };

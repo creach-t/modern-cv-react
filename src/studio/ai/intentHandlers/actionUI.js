@@ -1,6 +1,6 @@
 import { extractActionUI, isColorInfoQuestion } from "../slots";
 import { resolveColor } from "../actionProtocol";
-import { generateReadableHex } from "../colorGenerator";
+import { generateReadableHex, sameColorFamily } from "../colorGenerator";
 import { buildMicroPrompt } from "../promptFragments";
 
 const ALREADY_STATE_INSTRUCTION = {
@@ -55,8 +55,15 @@ const resolveColorAction = (action, message, language, state) => {
     return { type: "deterministic", steps: [{ name: "color", arg: action.arg }] };
   }
 
-  const generated = generateReadableHex();
-  if (sameColor(generated, state)) return alreadyThere("color", language); // collision rarissime, gratuite à couvrir
+  // Un tirage sans nom précis doit se SENTIR différent : on retire les
+  // teintes trop proches de l'actuelle (sinon le visiteur voit "la même
+  // couleur" malgré un hex techniquement neuf), avant le filet de sécurité
+  // sur l'égalité stricte (collision exacte, rarissime mais gratuite à couvrir).
+  let generated = generateReadableHex();
+  for (let attempt = 0; attempt < 5 && sameColorFamily(generated, state.colorHex); attempt++) {
+    generated = generateReadableHex();
+  }
+  if (sameColor(generated, state)) return alreadyThere("color", language);
   return { type: "deterministic", steps: [{ name: "color", arg: generated }] };
 };
 

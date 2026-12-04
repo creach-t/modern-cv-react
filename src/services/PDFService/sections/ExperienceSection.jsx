@@ -2,132 +2,82 @@ import React from 'react';
 import { Text, View } from '@react-pdf/renderer';
 import { BaseSection } from './BaseSection';
 import { renderBadges, createBalancedColumns, renderPeriodBadge } from './sectionUtils';
+import { createTokens } from '../scale';
 
 /**
- * Section des expériences professionnelles
+ * Section des expériences professionnelles (colonne principale) : liste à
+ * deux colonnes, chaque entrée rattachée à une timeline (point + trait
+ * d'accent) - pas de hauteur forcée, chaque carte prend la hauteur que son
+ * contenu demande (un éventuel débordement de page est corrigé en amont par
+ * un rendu à échelle réduite, voir index.js, plutôt que par un calcul de
+ * hauteur approximatif ici).
  */
-export const ExperienceSection = ({ userData, styles, dynamicStyles, translations, language, config }) => {
+export const ExperienceSection = ({ userData, styles, translations, language, config }) => {
   const experiences = userData?.experiences || [];
-  const secondaryColor = config?.style?.colors?.secondary || '#0077cc';
-  
-  // Estimez la hauteur maximale potentielle
-  const calculateContentHeight = (exp) => {
-    let height = 0;
-    // Hauteur du titre
-    height += 12; // Titre avec marge
-    // Hauteur de l'entreprise et période
-    height += 15; // Entreprise avec marge
-    // Hauteur de la description
-    if (exp[language]?.explanation) {
-      const lines = Math.ceil(exp[language].explanation.length / 40); // ~40 caractères par ligne
-      height += lines * 9;
-    }
-    // Hauteur des détails
-    if (exp[language]?.details && exp[language].details.length > 0) {
-      height += exp[language].details.length * 10;
-    }
-    // Hauteur des technologies
-    if (exp.technologies && exp.technologies.length > 0) {
-      const techLines = Math.ceil(exp.technologies.length / 3); // Environ 3 badges par ligne
-      height += 12 + (techLines * 12); // Titre + badges
-    }
-    // Hauteur des outils
-    // Utiliser les outils traduits depuis l'objet de langue
-    if (exp[language]?.tools && exp[language].tools.length > 0) {
-      const toolLines = Math.ceil(exp[language].tools.length / 3); // Environ 3 badges par ligne
-      height += 12 + (toolLines * 12); // Titre + badges
-    }
-    
-    return height + 20; // Ajout de marge de sécurité
-  };
-  
-  // Diviser les expériences en colonnes
-  const [leftColumn, rightColumn] = createBalancedColumns(experiences);
-  
-  // Trouver la hauteur maximale par ligne
-  const maxHeightPerRow = [];
-  for (let i = 0; i < Math.max(leftColumn.length, rightColumn.length); i++) {
-    const leftHeight = i < leftColumn.length ? calculateContentHeight(leftColumn[i]) : 0;
-    const rightHeight = i < rightColumn.length ? calculateContentHeight(rightColumn[i]) : 0;
-    maxHeightPerRow.push(Math.max(leftHeight, rightHeight));
-  }
+  const { accent, fs, sp } = createTokens(config);
 
-  // Rendu d'une expérience en format carte avec hauteur fixe
-  const renderExperience = (exp, fixedHeight) => (
-    <View style={{
-      marginBottom: 3,
-      border: '0.5pt solid #e0e0e0',
-      borderRadius: 3,
-      padding: 3,
-      backgroundColor: 'white',
-      height: fixedHeight,
-      position: 'relative' // Pour s'assurer que les éléments restent à l'intérieur
-    }}>
-      {/* En-tête avec titre et période */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 2 }}>
-        {/* Titre du poste */}
-        <Text style={{
-          fontSize: 9,
-          fontWeight: 600,
-          color: '#444444',
-          flex: 1
-        }}>
-          {exp[language]?.label || ""}
-        </Text>
-        {/* Badge de période */}
-        {renderPeriodBadge(exp.period, secondaryColor)}
+  const [leftColumn, rightColumn] = createBalancedColumns(experiences);
+
+  const renderExperience = (exp, isLast) => (
+    <View style={{ flexDirection: 'row' }}>
+      <View style={{ width: sp(12, 9), alignItems: 'center' }}>
+        <View style={{ width: sp(6.5, 5), height: sp(6.5, 5), borderRadius: sp(3.3, 2.5), backgroundColor: accent, marginTop: sp(2, 1) }} />
+        {!isLast && <View style={{ flex: 1, width: 1, backgroundColor: '#e2e2e2', marginTop: sp(2, 1) }} />}
       </View>
-      
-      {/* Nom de l'entreprise */}
-      <Text style={{
-        fontSize: 8,
-        fontWeight: 700,
-        color: secondaryColor,
-        marginBottom: 3
-      }}>
-        {exp.company?.name || ""}
-      </Text>
-      
-      {/* Description très compacte */}
-      <Text style={{ fontSize: 8, lineHeight: 1.2, color: '#555555' }}>
-        {exp[language]?.explanation || ""}
-      </Text>
-      
-      {/* Détails en liste très compacte */}
-      {exp[language]?.details && exp[language].details.length > 0 && (
-        <View style={{ marginTop: 3 }}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      <View style={{ flex: 1, paddingBottom: sp(9, 5) }}>
+        {/* En-tête : titre du poste + période */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <Text style={{ fontSize: fs(8.5, 7), fontWeight: 700, color: '#222226', flex: 1 }}>
+            {exp[language]?.label || ''}
+          </Text>
+          {renderPeriodBadge(exp.period, accent, config)}
+        </View>
+
+        {/* Entreprise */}
+        <Text style={{ fontSize: fs(7.8, 6.5), fontWeight: 700, color: accent, marginTop: sp(1) }}>
+          {exp.company?.name || ''}
+        </Text>
+
+        {/* Description */}
+        {exp[language]?.explanation && (
+          <Text style={{ fontSize: fs(7.8, 6.5), lineHeight: 1.35, color: '#4a4a4a', marginTop: sp(3) }}>
+            {exp[language].explanation}
+          </Text>
+        )}
+
+        {/* Points clés */}
+        {exp[language]?.details && exp[language].details.length > 0 && (
+          <View style={{ marginTop: sp(3) }}>
             {exp[language].details.map((detail, idx) => (
-              <Text key={idx} style={{
-                fontSize: 7.5,
-                lineHeight: 1.2,
-                width: '100%',
-                marginBottom: 1
-              }}>
-                • {detail}
-              </Text>
+              <View key={idx} style={{ flexDirection: 'row', marginBottom: sp(1) }}>
+                <Text style={{ fontSize: fs(7.3, 6), color: accent, marginRight: 4 }}>{'–'}</Text>
+                <Text style={{ fontSize: fs(7.3, 6), lineHeight: 1.3, color: '#555555', flex: 1 }}>
+                  {detail}
+                </Text>
+              </View>
             ))}
           </View>
-        </View>
-      )}
-      
-      {/* Section technique compacte */}
-      <View style={{ marginTop: 2, borderTop: '0.5pt dotted #e0e0e0', paddingTop: 2 }}>
-        {exp.technologies && exp.technologies.length > 0 && (
-          <View style={{ marginBottom: 1 }}>
-            <Text style={{ fontSize: 8, fontWeight: 600, color: '#555555', marginBottom: 1 }}>
-              {translations.technologies}:
-            </Text>
-            {renderBadges(exp.technologies, secondaryColor)}
-          </View>
         )}
-        {/* Utiliser les outils traduits depuis l'objet de langue */}
-        {exp[language]?.tools && exp[language].tools.length > 0 && (
-          <View>
-            <Text style={{ fontSize: 8, fontWeight: 600, color: '#555555', marginBottom: 1 }}>
-              {translations.tools}:
-            </Text>
-            {renderBadges(exp[language].tools, secondaryColor)}
+
+        {/* Technologies / outils */}
+        {((exp.technologies && exp.technologies.length > 0) || (exp[language]?.tools && exp[language].tools.length > 0)) && (
+          <View style={{ marginTop: sp(4) }}>
+            {exp.technologies && exp.technologies.length > 0 && (
+              <View style={{ marginBottom: sp(2) }}>
+                <Text style={{ fontSize: fs(6.3, 5.3), color: '#9a9a9a', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: sp(1) }}>
+                  {translations.technologies}
+                </Text>
+                {renderBadges(exp.technologies, accent, config)}
+              </View>
+            )}
+            {exp[language]?.tools && exp[language].tools.length > 0 && (
+              <View>
+                <Text style={{ fontSize: fs(6.3, 5.3), color: '#9a9a9a', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: sp(1) }}>
+                  {translations.tools}
+                </Text>
+                {renderBadges(exp[language].tools, accent, config)}
+              </View>
+            )}
           </View>
         )}
       </View>
@@ -138,24 +88,20 @@ export const ExperienceSection = ({ userData, styles, dynamicStyles, translation
     <BaseSection
       title={translations.experience}
       sectionName="experience"
+      variant="main"
+      index="01"
       config={config}
       styles={styles}
-      dynamicStyles={dynamicStyles}
-      customStyle={{ padding: 4, backgroundColor: '#f8f8f8' }}
     >
-      <View style={{ flexDirection: 'row', width: '100%', gap: 4 }}>
+      <View style={{ flexDirection: 'row', width: '100%', gap: sp(16, 8) }}>
         <View style={{ width: '49%' }}>
           {leftColumn.map((exp, i) => (
-            <View key={`left-${i}`}>
-              {renderExperience(exp, maxHeightPerRow[i])}
-            </View>
+            <View key={`left-${i}`}>{renderExperience(exp, i === leftColumn.length - 1)}</View>
           ))}
         </View>
         <View style={{ width: '49%' }}>
           {rightColumn.map((exp, i) => (
-            <View key={`right-${i}`}>
-              {renderExperience(exp, maxHeightPerRow[i])}
-            </View>
+            <View key={`right-${i}`}>{renderExperience(exp, i === rightColumn.length - 1)}</View>
           ))}
         </View>
       </View>

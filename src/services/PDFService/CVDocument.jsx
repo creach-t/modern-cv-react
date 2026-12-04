@@ -36,17 +36,11 @@ const CVDocument = ({ userData, userConfig = {}, language }) => {
 
   return (
     <Document>
-      <Page 
-        size={config.document.size} 
-        style={{
-          ...baseStyles.page,
-          padding: 0 // Forcer à 0 pour supprimer toutes les marges
-        }}
+      <Page
+        size={config.document.size}
+        style={baseStyles.page}
       >
-        {/* En-tête (sections communes) */}
-        {layoutManager.createHeader(userData)}
-        
-        {/* Contenu principal */}
+        {/* Sidebar + contenu principal (le header vit dans la sidebar) */}
         {layoutManager.createMainLayout(userData)}
         
         {/* Footer */}

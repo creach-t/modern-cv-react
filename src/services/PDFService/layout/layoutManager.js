@@ -3,6 +3,7 @@
 import React from 'react';
 import { View, Text } from '@react-pdf/renderer';
 import { createSectionComponent } from './sectionFactory';
+import { createTokens } from '../scale';
 
 /**
  * Gestionnaire de layout pour le document PDF
@@ -14,37 +15,6 @@ class LayoutManager {
     this.dynamicStyles = dynamicStyles;
     this.translations = translations;
     this.language = language;
-  }
-
-  /**
-   * Crée l'en-tête du document (sections communes)
-   * @param {Object} userData - Données utilisateur formatées
-   * @returns {React.Component} - En-tête du document
-   */
-  createHeader(userData) {
-    const commonSections = this.configManager.getLayoutConfig().commonSections;
-    const fullConfig = this.configManager.getConfig();
-    
-    return commonSections.map(sectionName => {
-      const SectionComponent = createSectionComponent(sectionName);
-      const sectionConfig = this.configManager.getSectionConfig(sectionName);
-      
-      if (!SectionComponent || !sectionConfig.visible) {
-        return null;
-      }
-      
-      return (
-        <SectionComponent
-          key={sectionName}
-          userData={userData}
-          styles={this.styles}
-          dynamicStyles={this.dynamicStyles}
-          translations={this.translations}
-          language={this.language}
-          config={fullConfig}
-        />
-      );
-    });
   }
 
   /**
@@ -124,31 +94,32 @@ class LayoutManager {
   }
 
   /**
-   * Crée un layout à plusieurs colonnes
+   * Crée un layout à plusieurs colonnes : colonne 0 = sidebar sombre pleine
+   * hauteur (identité + skills), colonne 1 = contenu principal clair
+   * (parcours). Les deux colonnes sont étirées à la même hauteur par le
+   * flexbox par défaut (align-items: stretch), ce qui permet à la sidebar
+   * de "border" tout le contenu sans avoir à calculer sa hauteur.
    * @param {Object} userData - Données utilisateur formatées
    * @returns {React.Component} - Layout à plusieurs colonnes
    */
   createMultiColumnLayout(userData) {
     const { columns, columnWidths } = this.configManager.getVisibleSections();
-    const spaceBetween = this.configManager.getLayoutConfig().spaceBetweenColumns;
     const fullConfig = this.configManager.getConfig();
-    
+    const { sp } = createTokens(fullConfig);
+    const spaceBetween = sp(this.configManager.getLayoutConfig().spaceBetweenColumns, 0);
+
     return (
       <View style={{
         flexDirection: 'row',
-        marginTop: 10,
         columnGap: spaceBetween,
       }}>
         {columns.map((columnSections, columnIndex) => (
-          <View 
-            key={columnIndex} 
-            style={{
-              width: columnWidths[columnIndex],
-              ...(columnIndex < columns.length - 1 ? { 
-                borderRight: '1pt dotted #dddddd',
-                paddingRight: 8,
-              } : {})
-            }}
+          <View
+            key={columnIndex}
+            style={[
+              columnIndex === 0 ? this.styles.sidebarColumn : this.styles.mainColumn,
+              { width: columnWidths[columnIndex] }
+            ]}
           >
             {columnSections.map(sectionName => {
               const SectionComponent = createSectionComponent(sectionName);

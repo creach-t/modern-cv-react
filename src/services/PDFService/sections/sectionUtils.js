@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Text, View } from '@react-pdf/renderer';
-import { SkillIconColored } from '../icons/SkillIcons';
+import { createTokens } from '../scale';
 
 /**
  * Récupère la configuration d'une section spécifique
@@ -15,21 +15,24 @@ export const getSectionConfig = (sectionName, config) => {
 };
 
 /**
- * Crée un badge de période
+ * Affiche une période en texte discret (pas de pastille colorée) :
+ * aligné à droite, en gris, pour ne pas rivaliser avec le titre du poste.
  * @param {string} period - Texte de la période
- * @param {string} color - Couleur d'arrière-plan du badge
- * @returns {React.Component} - Badge de période
+ * @param {string} color - Couleur d'accent (non utilisée pour le fond,
+ *   conservée pour compatibilité d'appel)
+ * @param {Object} config - Configuration complète (pour l'échelle)
+ * @returns {React.Component} - Texte de période
  */
-export const renderPeriodBadge = (period, color) => {
+export const renderPeriodBadge = (period, color, config) => {
   if (!period) return null;
-  
+  const { fs } = createTokens(config);
+
   return (
-    <Text style={{ 
-      fontSize: 7, 
-      backgroundColor: color,
-      color: 'white',
-      padding: '1 3',
-      borderRadius: 2,
+    <Text style={{
+      fontSize: fs(7.5, 6),
+      color: '#8a8a8a',
+      flexShrink: 0,
+      marginLeft: 4,
     }}>
       {period}
     </Text>
@@ -37,46 +40,35 @@ export const renderPeriodBadge = (period, color) => {
 };
 
 /**
- * Crée un rendu de badges pour les compétences/technologies
+ * Affiche une liste de badges (technologies / outils) sous forme de
+ * puces fines (contour discret, pas de fond plein) pour rester léger
+ * visuellement.
  * @param {Array} items - Liste des éléments à afficher
- * @param {string} secondaryColor - Couleur secondaire
- * @param {number} iconSize - Taille de l'icône
+ * @param {string} secondaryColor - Couleur d'accent
+ * @param {Object} config - Configuration complète (pour l'échelle)
  * @returns {React.Component} - Composant de badges
  */
-export const renderBadges = (items, secondaryColor, iconSize = 11) => {
+export const renderBadges = (items, secondaryColor, config) => {
   if (!items || items.length === 0) return null;
-  
+  const { fs, sp } = createTokens(config);
+
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 2, marginTop: 1 }}>
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp(3, 2) }}>
       {items.map((item, i) => (
-        <View key={i} style={{ 
-          flexDirection: 'row', 
+        <View key={i} style={{
+          flexDirection: 'row',
           alignItems: 'center',
-          backgroundColor: '#f5f5f5',
-          padding: '1 3',
-          borderRadius: 3
+          borderWidth: 0.5,
+          borderColor: '#d8d8d8',
+          borderRadius: 2,
+          paddingVertical: sp(1, 0.5),
+          paddingHorizontal: sp(4, 2),
         }}>
-          {renderSkillIcon(item, iconSize, secondaryColor)}
-          <Text style={{ fontSize: 7, marginLeft: 1 }}>{item}</Text>
+          <Text style={{ fontSize: fs(6.8, 5.5), color: '#555555' }}>{item}</Text>
         </View>
       ))}
     </View>
   );
-};
-
-/**
- * Crée un rendu d'icône pour une compétence
- * @param {string} name - Nom de la compétence
- * @param {number} iconSize - Taille de l'icône
- * @param {string} color - Couleur de l'icône
- * @returns {React.Component} - Composant d'icône
- */
-export const renderSkillIcon = (name, iconSize, color) => {
-  try {
-    return <SkillIconColored name={name} size={iconSize} color={color} />;
-  } catch (error) {
-    return <View style={{ width: iconSize, height: iconSize }} />;
-  }
 };
 
 /**

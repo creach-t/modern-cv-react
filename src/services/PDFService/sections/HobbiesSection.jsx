@@ -2,86 +2,47 @@ import React from 'react';
 import { Text, View } from '@react-pdf/renderer';
 import { BaseSection } from './BaseSection';
 import { SkillIconColored } from '../icons/SkillIcons';
+import { createTokens } from '../scale';
 
 /**
- * Section des hobbies pour la sidebar
- * @param {Object} userData - Données utilisateur formatées
- * @param {Object} styles - Styles de base
- * @param {Object} dynamicStyles - Styles dynamiques basés sur la couleur
- * @param {Object} translations - Traductions
- * @param {string} language - Langue actuelle ('fr' ou 'en')
- * @param {Object} config - Configuration complète
- * @returns {React.Component} - Section des hobbies
+ * Section centres d'intérêt (sidebar) : puces en contour clair sur fond
+ * sombre, cohérentes avec le reste de la colonne.
  */
-export const HobbiesSection = ({ userData, styles, dynamicStyles, translations, language, config }) => {
-  const secondaryColor = config?.style?.colors?.secondary || '#0077cc';
-  
-  // Hobbies avec leurs noms et icônes correspondantes
+export const HobbiesSection = ({ translations, language, config, styles }) => {
+  const { accent, fs, sp } = createTokens(config);
+  const iconSize = fs(9, 7);
+
   const hobbies = [
-    {
-      name: "fr" === language ? "Électronique" : "Electronics",
-      icon: "electronics"
-    },
-    {
-      name: "fr" === language ? "Bricolage" : "DIY",
-      icon: "drill" 
-    },
-    {
-      name: "fr" === language ? "Nature" : "Nature",
-      icon: "leaf" 
-    }
+    { name: language === 'fr' ? 'Électronique' : 'Electronics', icon: 'electronics' },
+    { name: language === 'fr' ? 'Bricolage' : 'DIY', icon: 'drill' },
+    { name: language === 'fr' ? 'Nature' : 'Nature', icon: 'leaf' }
   ];
-  
+
   return (
     <BaseSection
       title={translations.hobbies || "Centres d'intérêt"}
       sectionName="hobbies"
       config={config}
       styles={styles}
-      dynamicStyles={dynamicStyles}
     >
-      <View style={{ 
-        marginTop: 1,
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        justifyContent: 'center',
-        gap: 2
-      }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: sp(4, 2) }}>
         {hobbies.map((hobby, index) => (
-          <View 
-            key={`hobby-${index}`} 
-            style={{ 
-              backgroundColor: '#f5f5f5',
-              padding: '2 5',
-              borderRadius: 3,
+          <View
+            key={`hobby-${index}`}
+            style={{
               flexDirection: 'row',
               alignItems: 'center',
-              borderWidth: 0.3,
-              borderColor: '#e0e0e0'
+              borderWidth: 0.5,
+              borderColor: 'rgba(255,255,255,0.25)',
+              borderRadius: 3,
+              paddingVertical: sp(2, 1),
+              paddingHorizontal: sp(5, 3),
             }}
           >
-            {/* Icône du hobby depuis SkillIcons */}
-            <View style={{
-              width: 12,
-              height: 12,
-              marginRight: 2,
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}>
-              <SkillIconColored 
-                name={hobby.icon} 
-                size={10} 
-                color={secondaryColor}
-              />
+            <View style={{ width: iconSize, height: iconSize, marginRight: sp(3, 2) }}>
+              <SkillIconColored name={hobby.icon} size={iconSize} color={accent} />
             </View>
-            
-            {/* Nom du hobby */}
-            <Text style={{ 
-              fontSize: 9, 
-              color: '#444444'
-            }}>
-              {hobby.name}
-            </Text>
+            <Text style={{ fontSize: fs(7, 5.5), color: '#d6d7db' }}>{hobby.name}</Text>
           </View>
         ))}
       </View>

@@ -2,94 +2,51 @@ import React from 'react';
 import { Text, View } from '@react-pdf/renderer';
 import { BaseSection } from './BaseSection';
 import { renderBadges, createBalancedColumns, renderPeriodBadge } from './sectionUtils';
+import { createTokens } from '../scale';
+
 /**
- * Section de formation (style cartes)
+ * Section formation (colonne principale) : même traitement visuel que
+ * l'expérience (timeline à deux colonnes, hauteur naturelle).
  */
-export const EducationSection = ({ userData, styles, dynamicStyles, translations, language, config }) => {
-  // Vérifier si userData.education existe, sinon utiliser un tableau vide
+export const EducationSection = ({ userData, styles, translations, language, config }) => {
   const education = userData?.education || [];
-  const secondaryColor = config?.style?.colors?.secondary || '#0077cc';
+  const { accent, fs, sp } = createTokens(config);
 
-  // Estimez la hauteur maximale potentielle avec une estimation plus serrée
-  const calculateContentHeight = (edu) => {
-    let height = 0;
-    // Hauteur du diplôme
-    height += 11; // Diplôme avec marge
-    // Hauteur de l'école et période
-    height += 11; // École avec marge
-    // Hauteur de la description
-    if (edu[language]?.explanation) {
-      const lines = Math.ceil(edu[language].explanation.length / 45); // ~45 caractères par ligne
-      height += lines * 8;
-    }
-    // Hauteur des technologies
-    if (edu.technologies && edu.technologies.length > 0) {
-      const techLines = Math.ceil(edu.technologies.length / 3); // Environ 3 badges par ligne
-      height += 9 + (techLines * 10); // Titre + badges
-    }
-
-    return height + 10; // Marge de sécurité réduite
-  };
-
-  // Diviser les formations en colonnes
   const [leftColumn, rightColumn] = createBalancedColumns(education);
 
-  // Trouver la hauteur maximale par ligne
-  const maxHeightPerRow = [];
-  for (let i = 0; i < Math.max(leftColumn.length, rightColumn.length); i++) {
-    const leftHeight = i < leftColumn.length ? calculateContentHeight(leftColumn[i]) : 0;
-    const rightHeight = i < rightColumn.length ? calculateContentHeight(rightColumn[i]) : 0;
-    maxHeightPerRow.push(Math.max(leftHeight, rightHeight));
-  }
-
-  // Rendu d'une formation en format carte avec hauteur fixe
-  const renderEducation = (edu, fixedHeight) => (
-    <View style={{
-      marginBottom: 3,
-      border: '0.5pt solid #e0e0e0',
-      borderRadius: 3,
-      padding: 3,
-      backgroundColor: 'white',
-      height: fixedHeight,
-      position: 'relative' // Pour s'assurer que les éléments restent à l'intérieur
-    }}>
-      {/* Intitulé du diplôme et période */}
-      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 3 }}>
-        <Text style={{
-          fontSize: 9,
-          fontWeight: 600,
-          color: '#444444'
-        }}>
-          {edu[language]?.label || ""}
-        </Text>
-        {renderPeriodBadge(edu.period, secondaryColor)}
+  const renderEducation = (edu, isLast) => (
+    <View style={{ flexDirection: 'row' }}>
+      <View style={{ width: sp(12, 9), alignItems: 'center' }}>
+        <View style={{ width: sp(6.5, 5), height: sp(6.5, 5), borderRadius: sp(3.3, 2.5), backgroundColor: accent, marginTop: sp(2, 1) }} />
+        {!isLast && <View style={{ flex: 1, width: 1, backgroundColor: '#e2e2e2', marginTop: sp(2, 1) }} />}
       </View>
-
-      {/* École*/}
-      <Text style={{
-        fontSize: 8,
-        fontWeight: 700,
-        color: secondaryColor,
-        flex: 1
-      }}>
-        {edu.school?.name || ""}
-      </Text>
-
-
-      {/* Description */}
-      <Text style={{ fontSize: 8, lineHeight: 1.2, color: '#555555' }}>
-        {edu[language]?.explanation || ""}
-      </Text>
-
-      {/* Technologies utilisées */}
-      {edu.technologies && edu.technologies.length > 0 && (
-        <View style={{ marginTop: 2, borderTop: '0.5pt dotted #e0e0e0', paddingTop: 2 }}>
-          <Text style={{ fontSize: 8, fontWeight: 600, color: '#555555', marginBottom: 1 }}>
-            {translations.technologies}:
+      <View style={{ flex: 1, paddingBottom: sp(9, 5) }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <Text style={{ fontSize: fs(8.5, 7), fontWeight: 700, color: '#222226', flex: 1 }}>
+            {edu[language]?.label || ''}
           </Text>
-          {renderBadges(edu.technologies, secondaryColor)}
+          {renderPeriodBadge(edu.period, accent, config)}
         </View>
-      )}
+
+        <Text style={{ fontSize: fs(7.8, 6.5), fontWeight: 700, color: accent, marginTop: sp(1) }}>
+          {edu.school?.name || ''}
+        </Text>
+
+        {edu[language]?.explanation && (
+          <Text style={{ fontSize: fs(7.8, 6.5), lineHeight: 1.35, color: '#4a4a4a', marginTop: sp(3) }}>
+            {edu[language].explanation}
+          </Text>
+        )}
+
+        {edu.technologies && edu.technologies.length > 0 && (
+          <View style={{ marginTop: sp(4) }}>
+            <Text style={{ fontSize: fs(6.3, 5.3), color: '#9a9a9a', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: sp(1) }}>
+              {translations.technologies}
+            </Text>
+            {renderBadges(edu.technologies, accent, config)}
+          </View>
+        )}
+      </View>
     </View>
   );
 
@@ -97,20 +54,20 @@ export const EducationSection = ({ userData, styles, dynamicStyles, translations
     <BaseSection
       title={translations.education}
       sectionName="education"
+      variant="main"
+      index="02"
       config={config}
       styles={styles}
-      dynamicStyles={dynamicStyles}
-      customStyle={{ padding: 4, backgroundColor: '#f8f8f8' }}
     >
-      <View style={{ flexDirection: 'row', width: '100%', gap: 4 }}>
+      <View style={{ flexDirection: 'row', width: '100%', gap: sp(16, 8) }}>
         <View style={{ width: '49%' }}>
           {leftColumn.map((edu, i) => (
-            <View key={`left-${i}`}>{renderEducation(edu, maxHeightPerRow[i])}</View>
+            <View key={`left-${i}`}>{renderEducation(edu, i === leftColumn.length - 1)}</View>
           ))}
         </View>
         <View style={{ width: '49%' }}>
           {rightColumn.map((edu, i) => (
-            <View key={`right-${i}`}>{renderEducation(edu, maxHeightPerRow[i])}</View>
+            <View key={`right-${i}`}>{renderEducation(edu, i === rightColumn.length - 1)}</View>
           ))}
         </View>
       </View>

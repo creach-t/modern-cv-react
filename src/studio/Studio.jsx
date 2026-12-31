@@ -112,7 +112,7 @@ const Studio = () => {
               >
                 TC
               </span>
-              <span className="font-bold text-white">Théo Créach</span>
+              <span className="font-bold text-white">Théo Créac'h</span>
             </div>
             <p className="mt-2 text-xs text-gray-500">
               © {new Date().getFullYear()} · {language === "fr" ? "Fait main, auto-hébergé" : "Handcrafted, self-hosted"} ·{" "}

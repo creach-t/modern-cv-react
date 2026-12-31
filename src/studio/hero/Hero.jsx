@@ -81,7 +81,7 @@ const Hero = () => {
           data-hero
           className="text-5xl font-black leading-[1.05] tracking-tight text-white sm:text-7xl"
         >
-          Théo Créach
+          Théo Créac'h
         </h1>
         <p
           data-hero

@@ -1,66 +1,8 @@
 {
   "projects": [
     {
-      "id": "vectokid",
-      "icon": "Palette",
-      "image": "/img/projects/vectokid.jpg",
-      "link": "https://vectokid.fr",
-      "github": [],
-      "technologies": ["React", "TypeScript", "Node.js", "PostgreSQL"],
-      "tools": ["Git", "VS Code", "Docker", "Playwright"],
-      "fr": {
-        "label": "VectoKid",
-        "value": "Éditeur de dessin vectoriel pour enfants",
-        "description": "Un éditeur de dessin vectoriel pensé pour les enfants : calques, formes, couleurs, sauvegarde en ligne et comptes utilisateurs.",
-        "explanation": "Je l'ai construit pour ma compagne, qui donne des cours d'art numérique à des enfants et ne trouvait aucun logiciel à la fois simple et adapté. VectoKid propose un vrai moteur d'édition (calques, formes, couleurs), une sauvegarde des dessins dans le cloud et des comptes synchronisés. Le tout est typé en TypeScript et couvert par des tests unitaires et end-to-end.",
-        "improvements": [
-          "Partage et galerie publique de dessins",
-          "Outils de dessin avancés (courbes, dégradés)"
-        ]
-      },
-      "en": {
-        "label": "VectoKid",
-        "value": "Vector drawing editor for kids",
-        "description": "A vector drawing editor made for children: layers, shapes, colors, cloud saving and user accounts.",
-        "explanation": "I built it for my partner, who teaches digital art to children and couldn't find any software that was both simple and a good fit. VectoKid offers a real editing engine (layers, shapes, colors), cloud drawing storage and synced accounts. It's fully typed in TypeScript and covered by unit and end-to-end tests.",
-        "improvements": [
-          "Sharing and public drawing gallery",
-          "Advanced drawing tools (curves, gradients)"
-        ]
-      }
-    },
-    {
-      "id": "parade",
-      "wip": true,
-      "icon": "Swords",
-      "image": "/img/projects/parade.jpg",
-      "link": "https://parade.creachtheo.fr",
-      "github": [],
-      "technologies": ["React", "TypeScript", "Canvas", "Web Audio API"],
-      "tools": ["Git", "VS Code", "Docker"],
-      "fr": {
-        "label": "PARADE",
-        "value": "Jeu de combat rythmique",
-        "description": "Un jeu de combat où l'action se joue au rythme de la musique : parez et frappez en cadence, dans un univers d'ombres.",
-        "explanation": "L'idée m'est venue en jouant à Clair Obscur : Expédition 33. Son système de parade au bon timing m'a fasciné, et j'ai eu envie d'en faire un jeu à part entière. PARADE tourne sur un moteur de rythme maison (Canvas + Web Audio API), avec des comptes joueurs pour sauvegarder la progression. Le jeu est encore en bêta fermée : écrivez-moi pour en savoir plus ou y accéder.",
-        "improvements": [
-          "Éditeur de niveaux et partage de morceaux",
-          "Classements en ligne et mode multijoueur"
-        ]
-      },
-      "en": {
-        "label": "PARADE",
-        "value": "Rhythmic combat game",
-        "description": "A fighting game where the action follows the beat of the music: parry and strike in time, in a world of shadows.",
-        "explanation": "The idea came while I was playing Clair Obscur: Expedition 33. Its timing-based parry system fascinated me, and I wanted to turn it into a game of its own. PARADE runs on a custom rhythm engine (Canvas + Web Audio API), with player accounts to save progress. It's still in closed beta: drop me a line to find out more or get access.",
-        "improvements": [
-          "Level editor and track sharing",
-          "Online leaderboards and multiplayer mode"
-        ]
-      }
-    },
-    {
       "id": "devjobs",
+      "display": "home",
       "icon": "Code",
       "image": "/img/projects/devjobs.jpg",
       "link": "https://devjobs.creachtheo.fr",
@@ -90,6 +32,7 @@
     },
     {
       "id": "queensgame",
+      "display": "home",
       "icon": "Crown",
       "image": "/img/projects/queensgame.jpg",
       "link": "https://queens-game.creachtheo.fr",
@@ -118,18 +61,73 @@
       }
     },
     {
+      "id": "vectokid",
+      "display": "home",
+      "icon": "Palette",
+      "image": "/img/projects/vectokid.jpg",
+      "link": "https://vectokid.fr",
+      "github": [],
+      "technologies": ["React", "TypeScript", "Node.js", "PostgreSQL"],
+      "tools": ["Git", "VS Code", "Docker", "Playwright"],
+      "fr": {
+        "label": "VectoKid",
+        "value": "Éditeur de dessin vectoriel pour enfants",
+        "description": "Un éditeur de dessin vectoriel pensé pour les enfants : calques, formes, couleurs, sauvegarde en ligne et comptes utilisateurs.",
+        "explanation": "Je l'ai construit pour ma compagne, qui donne des cours d'art numérique à des enfants et ne trouvait aucun logiciel à la fois simple et adapté. VectoKid propose un vrai moteur d'édition (calques, formes, couleurs), une sauvegarde des dessins dans le cloud et des comptes synchronisés. Le tout est typé en TypeScript et couvert par des tests unitaires et end-to-end.",
+        "improvements": [
+          "Partage et galerie publique de dessins",
+          "Outils de dessin avancés (courbes, dégradés)"
+        ]
+      },
+      "en": {
+        "label": "VectoKid",
+        "value": "Vector drawing editor for kids",
+        "description": "A vector drawing editor made for children: layers, shapes, colors, cloud saving and user accounts.",
+        "explanation": "I built it for my partner, who teaches digital art to children and couldn't find any software that was both simple and a good fit. VectoKid offers a real editing engine (layers, shapes, colors), cloud drawing storage and synced accounts. It's fully typed in TypeScript and covered by unit and end-to-end tests.",
+        "improvements": [
+          "Sharing and public drawing gallery",
+          "Advanced drawing tools (curves, gradients)"
+        ]
+      }
+    },
+    {
+      "id": "makemelearn",
+      "display": "home",
+      "icon": "Paintbrush",
+      "image": "/img/projects/makemelearn.jpg",
+      "link": "https://makemelearn.fr",
+      "github": [],
+      "technologies": [],
+      "tools": [],
+      "fr": {
+        "label": "makemelearn",
+        "value": "Jeu de gestion en pixel art dans un magasin de bricolage",
+        "description": "Un jeu en pixel art où l'on est vendeur au rayon Peinture d'un magasin de bricolage : accueillir les clients, faire des devis et réassortir les rayons.",
+        "explanation": "Dans makemelearn, on incarne un nouvel employé embauché au rayon Peinture du plus grand magasin de bricolage du village. Le jeu se joue directement dans le navigateur, à la souris, au clavier ou à l'écran tactile. Le but : s'approcher des clients qui lèvent la main pour leur parler, leur faire des devis, et garder les rayons bien approvisionnés.",
+        "improvements": []
+      },
+      "en": {
+        "label": "makemelearn",
+        "value": "Pixel-art management game set in a hardware store",
+        "description": "A pixel-art game where you work the Paint aisle of a hardware store: greet customers, write them quotes and restock the shelves.",
+        "explanation": "In makemelearn, you play a new hire at the Paint aisle of the village's biggest hardware store. It's browser-based, playable with mouse, keyboard or touch. The goal: approach customers who raise their hand, write them quotes, and keep the shelves stocked.",
+        "improvements": []
+      }
+    },
+    {
       "id": "ocoffee",
+      "display": "training",
       "icon": "Coffee",
       "image": "/img/projects/ocoffee.jpg",
       "link": "https://ocoffee.creachtheo.fr",
       "github": ["https://github.com/creach-t/O-Coffee"],
-      "technologies": ["EJS", "Node.js", "Express.Js", "PostgreSQL", "Sequelize", "HTML/CSS"],
+      "technologies": ["EJS", "Node.js", "Express.Js", "PostgreSQL", "HTML/CSS"],
       "tools": ["Git", "VS Code", "Docker", "Figma", "Jest"],
       "fr": {
         "label": "O'Coffee",
         "value": "Site e-commerce de vente de café",
-        "description": "Une boutique en ligne de cafés de spécialité, montée sans framework, en JavaScript vanilla.",
-        "explanation": "Un projet de formation pour monter une application complète sans framework : du JavaScript vanilla côté front, du Node/Express côté back. O'Coffee propose une sélection de cafés de spécialité avec leurs descriptions et leurs origines, dans une expérience d'achat soignée.",
+        "description": "Une boutique en ligne de cafés de spécialité, en Node.js/Express avec des requêtes SQL manuscrites (sans ORM).",
+        "explanation": "Un projet de formation pour monter une application complète : templates EJS et JavaScript vanilla côté front, Node.js/Express côté back, avec un accès base de données en SQL brut via un DataMapper maison (sans ORM). O'Coffee propose une sélection de cafés de spécialité avec leurs descriptions et leurs origines, dans une expérience d'achat soignée.",
         "improvements": [
           "Intégration de l'API Stripe pour des paiements sécurisés",
           "Système de notation et d'avis clients",
@@ -139,8 +137,8 @@
       "en": {
         "label": "O'Coffee",
         "value": "E-commerce site for selling coffee",
-        "description": "An online specialty-coffee shop, built without a framework, in vanilla JavaScript.",
-        "explanation": "A training project to build a complete application without a framework: vanilla JavaScript on the front, Node/Express on the back. O'Coffee offers a selection of specialty coffees with their descriptions and origins, in a polished shopping experience.",
+        "description": "An online specialty-coffee shop, in Node.js/Express with hand-written SQL queries (no ORM).",
+        "explanation": "A training project to build a complete application: EJS templates and vanilla JavaScript on the front, Node.js/Express on the back, with raw SQL database access through a custom DataMapper (no ORM). O'Coffee offers a selection of specialty coffees with their descriptions and origins, in a polished shopping experience.",
         "improvements": [
           "Stripe API integration for secure payments",
           "Customer rating and review system",
@@ -150,6 +148,7 @@
     },
     {
       "id": "zombieland",
+      "display": "training",
       "icon": "Skull",
       "image": "/img/projects/zombieland.jpg",
       "link": "https://zombieland.creachtheo.fr",
@@ -163,7 +162,7 @@
         "label": "ZombieLand",
         "value": "Site e-commerce et billetterie pour un parc d'attractions",
         "description": "Un site immersif de parc d'attractions sur le thème des zombies, avec billetterie et back-office complet.",
-        "explanation": "C'est mon projet de fin de formation à O'Clock, celui que j'ai présenté au jury pour montrer tout ce que je savais faire : un front en React, un back en Node, et un back-office en JavaScript vanilla pour gérer les attractions, les billets, les utilisateurs et les commandes. La billetterie intégrée permet aux visiteurs de réserver leurs places en ligne. Petit bonus : il est plutôt bien référencé, il ressort naturellement sur Google sur son thème.",
+        "explanation": "C'est le projet de fin de formation que j'ai réalisé en équipe à O'Clock, présenté ensemble au jury : un front en React, un back en Node, et un back-office en JavaScript vanilla pour gérer les attractions, les billets, les utilisateurs et les commandes. La billetterie intégrée permet aux visiteurs de réserver leurs places en ligne. Petit bonus : il est plutôt bien référencé, il ressort naturellement sur Google sur son thème.",
         "improvements": [
           "Refonte en Next.js pour le SEO et les performances",
           "Application mobile avec plan interactif du parc",
@@ -174,7 +173,7 @@
         "label": "ZombieLand",
         "value": "E-commerce and ticketing site for an amusement park",
         "description": "An immersive zombie-themed amusement park site, with ticketing and a full back office.",
-        "explanation": "This is my final project at O'Clock, the one I presented to the jury to show everything I could do: a React front, a Node back, and a vanilla JavaScript back office to manage attractions, tickets, users and orders. The built-in ticketing lets visitors book their seats online. Nice bonus: it's well optimized for search, it ranks naturally on Google for its topic.",
+        "explanation": "This is the team final project we built at O'Clock, presented together to the jury: a React front, a Node back, and a vanilla JavaScript back office to manage attractions, tickets, users and orders. The built-in ticketing lets visitors book their seats online. Nice bonus: it's well optimized for search, it ranks naturally on Google for its topic.",
         "improvements": [
           "Rebuild in Next.js for SEO and performance",
           "Mobile app with an interactive park map",
@@ -183,7 +182,39 @@
       }
     },
     {
+      "id": "parade",
+      "display": "archived",
+      "wip": true,
+      "icon": "Swords",
+      "image": "/img/projects/parade.jpg",
+      "link": "https://parade.creachtheo.fr",
+      "github": [],
+      "technologies": ["React", "TypeScript", "Canvas", "Web Audio API"],
+      "tools": ["Git", "VS Code", "Docker"],
+      "fr": {
+        "label": "PARADE",
+        "value": "Jeu de combat rythmique",
+        "description": "Un jeu de combat où l'action se joue au rythme de la musique : parez et frappez en cadence, dans un univers d'ombres.",
+        "explanation": "L'idée m'est venue en jouant à Clair Obscur : Expédition 33. Son système de parade au bon timing m'a fasciné, et j'ai eu envie d'en faire un jeu à part entière. PARADE tourne sur un moteur de rythme maison (Canvas + Web Audio API), avec des comptes joueurs pour sauvegarder la progression. Le jeu est encore en bêta fermée : écrivez-moi pour en savoir plus ou y accéder.",
+        "improvements": [
+          "Éditeur de niveaux et partage de morceaux",
+          "Classements en ligne et mode multijoueur"
+        ]
+      },
+      "en": {
+        "label": "PARADE",
+        "value": "Rhythmic combat game",
+        "description": "A fighting game where the action follows the beat of the music: parry and strike in time, in a world of shadows.",
+        "explanation": "The idea came while I was playing Clair Obscur: Expedition 33. Its timing-based parry system fascinated me, and I wanted to turn it into a game of its own. PARADE runs on a custom rhythm engine (Canvas + Web Audio API), with player accounts to save progress. It's still in closed beta: drop me a line to find out more or get access.",
+        "improvements": [
+          "Level editor and track sharing",
+          "Online leaderboards and multiplayer mode"
+        ]
+      }
+    },
+    {
       "id": "oldportfolio",
+      "display": "archived",
       "icon": "User",
       "image": "/img/projects/oldportfolio.jpg",
       "link": "https://creach-t.github.io/",

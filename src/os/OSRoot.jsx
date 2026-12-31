@@ -36,16 +36,16 @@ const SeoContent = ({ withH1 = true }) => (
         <a href="/projets/queens-game/">Queens Game Web, puzzle Queens en ligne</a>
       </li>
       <li>
-        <a href="/projets/ocoffee/">O'Coffee, boutique de cafés de spécialité</a>
-      </li>
-      <li>
-        <a href="/projets/zombieland/">ZombieLand, parc d'attractions et billetterie</a>
-      </li>
-      <li>
-        <a href="/projets/makemelearn/">makemelearn, jeu de ferme gratuit en ligne</a>
-      </li>
-      <li>
         <a href="/projets/vectokid/">VectoKid, éditeur de dessin pour enfants</a>
+      </li>
+      <li>
+        <a href="/projets/makemelearn/">makemelearn, jeu de magasin de bricolage en pixel art</a>
+      </li>
+      <li>
+        <a href="/projets/ocoffee/">O'Coffee, boutique de cafés de spécialité (projet de formation)</a>
+      </li>
+      <li>
+        <a href="/projets/zombieland/">ZombieLand, parc d'attractions et billetterie (projet de formation)</a>
       </li>
     </ul>
     <h2>Contact</h2>

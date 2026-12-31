@@ -43,17 +43,17 @@ const Hero = () => {
     const reduce = noMotion();
     const items = rootRef.current?.querySelectorAll("[data-hero]");
     if (!items) return;
-    if (reduce) {
-      anime.set(items, { opacity: 1, translateY: 0 });
-      return;
-    }
-    anime.set(items, { opacity: 0, translateY: 24 });
+    // Le contenu reste visible dès le premier rendu (pas de opacity:0 avant
+    // ce useEffect) : seule une légère translation anime l'entrée, pour
+    // éviter un flash de page vide au chargement.
+    anime.set(items, { translateY: 0 });
+    if (reduce) return;
+    anime.set(items, { translateY: 16 });
     anime({
       targets: items,
-      opacity: [0, 1],
-      translateY: [24, 0],
-      delay: anime.stagger(120, { start: 250 }),
-      duration: 800,
+      translateY: [16, 0],
+      delay: anime.stagger(100),
+      duration: 600,
       easing: "easeOutCubic",
     });
   }, [language]);
@@ -81,7 +81,7 @@ const Hero = () => {
           data-hero
           className="text-5xl font-black leading-[1.05] tracking-tight text-white sm:text-7xl"
         >
-          Théo Créach
+          Théo Créac'h
         </h1>
         <p
           data-hero

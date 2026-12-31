@@ -35,7 +35,7 @@ const AboutApp = () => {
           TC
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-white">Théo Créach</h2>
+          <h2 className="text-lg font-semibold text-white">Théo Créac'h</h2>
           <p className="font-mono text-xs" style={{ color: secondaryColor }}>
             full-stack js developer · self-hoster
           </p>

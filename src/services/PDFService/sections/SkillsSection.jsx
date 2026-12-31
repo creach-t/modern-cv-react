@@ -5,34 +5,24 @@ import { Text, View } from '@react-pdf/renderer';
 import { SkillIconColored } from '../icons/SkillIcons';
 import { BaseSection } from './BaseSection';
 import { getSectionConfig } from './sectionUtils';
+import { createTokens } from '../scale';
+
+const LEVEL_SEGMENTS = 4;
 
 /**
- * Section des compétences techniques
- * @param {Object} userData - Données utilisateur formatées
- * @param {Object} styles - Styles de base
- * @param {Object} dynamicStyles - Styles dynamiques basés sur la couleur
- * @param {Object} translations - Traductions
- * @param {Object} config - Configuration complète
- * @returns {React.Component} - Section des compétences
+ * Section des compétences techniques (sidebar) : par catégorie, chaque
+ * compétence est une ligne icône + nom + jauge de niveau (segments pleins),
+ * un seul motif graphique (le point/segment) repris dans toute la sidebar
+ * plutôt qu'une barre de progression ou un pourcentage.
  */
-export const SkillsSection = ({ userData, styles, dynamicStyles, translations, config }) => {
-  // Vérifier si userData.skills existe, sinon utiliser un tableau vide
+export const SkillsSection = ({ userData, styles, translations, config }) => {
   const skills = userData?.skills || [];
-  const secondaryColor = config?.style?.colors?.secondary || '#0077cc';
-  
-  // Options de la section skills
-  const sectionConfig = getSectionConfig('skills', config);
-  const showIcons = sectionConfig.options?.showIcons !== false; // Par défaut true
-  const iconSize = sectionConfig.options?.iconSize || 16;
+  const { accent, fs, sp } = createTokens(config);
 
-  // Fonction pour grouper les compétences par paires
-  const createSkillPairs = (skills) => {
-    const pairs = [];
-    for (let i = 0; i < skills.length; i += 2) {
-      pairs.push(skills.slice(i, i + 2));
-    }
-    return pairs;
-  };
+  const sectionConfig = getSectionConfig('skills', config);
+  const showIcons = sectionConfig.options?.showIcons !== false;
+  const iconSize = fs(sectionConfig.options?.iconSize || 10, 7.5);
+  const segmentSize = sp(5, 3.5);
 
   return (
     <BaseSection
@@ -40,51 +30,40 @@ export const SkillsSection = ({ userData, styles, dynamicStyles, translations, c
       sectionName="skills"
       config={config}
       styles={styles}
-      dynamicStyles={dynamicStyles}
     >
       {skills
         .filter(category => category.skills && category.skills.some(skill => skill.level > 2))
         .map((category, index) => (
         <View key={index} style={styles.skillCategory}>
-          <Text style={[styles.skillCategoryTitle, dynamicStyles.skillCategoryBackground, dynamicStyles.colorAccent]}>
+          <Text style={styles.skillCategoryTitle}>
             {category.category}
           </Text>
-          
-          {/* Grouper les compétences par paires */}
-          {createSkillPairs(
-            category.skills
-              .filter(skill => skill.level > 2)
-              .sort((a, b) => b.level - a.level)
-          ).map((pair, pairIndex) => (
-            <View key={pairIndex} style={{ flexDirection: 'row', marginBottom: 4 }}>
-              {pair.map((skill, skillIndex) => (
-                <View 
-                  key={skillIndex} 
-                  style={{ 
-                    flexDirection: 'row', 
-                    alignItems: 'center',
-                    width: '50%',
-                    paddingLeft: 3,
-                  }}
-                >
-                  {showIcons && (
-                    <View style={styles.skillIconContainer}>
-                      <SkillIconColored 
-                        name={skill.name} 
-                        size={iconSize}
-                        color={secondaryColor}
-                      />
-                    </View>
-                  )}
-                  <Text style={[
-                    styles.skillItem,
-                    { maxWidth: '80%', fontSize: 8 }
-                  ]}>
-                    {skill.name}
-                  </Text>
+
+          {category.skills
+            .filter(skill => skill.level > 2)
+            .sort((a, b) => b.level - a.level)
+            .map((skill, skillIndex) => (
+              <View key={skillIndex} style={{ flexDirection: 'row', alignItems: 'center', marginBottom: sp(4, 2) }}>
+                {showIcons && (
+                  <View style={{ width: iconSize + 3, height: iconSize + 3, marginRight: sp(4, 2), alignItems: 'center', justifyContent: 'center' }}>
+                    <SkillIconColored name={skill.name} size={iconSize} color={accent} />
+                  </View>
+                )}
+                <Text style={[styles.skillItem, { flex: 1 }]}>{skill.name}</Text>
+                <View style={{ flexDirection: 'row', gap: sp(2, 1) }}>
+                  {Array.from({ length: LEVEL_SEGMENTS }).map((_, segIndex) => (
+                    <View
+                      key={segIndex}
+                      style={{
+                        width: segmentSize,
+                        height: segmentSize,
+                        borderRadius: segmentSize * 0.3,
+                        backgroundColor: segIndex < skill.level ? accent : 'rgba(255,255,255,0.14)',
+                      }}
+                    />
+                  ))}
                 </View>
-              ))}
-            </View>
+              </View>
           ))}
         </View>
       ))}

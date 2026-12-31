@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Menu, X, Palette } from "lucide-react";
+import { Menu, X, Palette, FileDown } from "lucide-react";
 import { useColor } from "../../contexts/ColorContext";
 import { useLanguage } from "../../contexts/LanguageContext";
 import useDeviceTier from "../hooks/useDeviceTier";
+import { downloadCV } from "../pdf";
 
 const LINKS = [
   { id: "about", fr: "À propos", en: "About" },
@@ -23,6 +24,17 @@ const Nav = () => {
   const { fx } = useDeviceTier();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [pdfBusy, setPdfBusy] = useState(false);
+
+  const onDownloadCV = async () => {
+    if (pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      await downloadCV(language, secondaryColor);
+    } finally {
+      setPdfBusy(false);
+    }
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -57,7 +69,7 @@ const Nav = () => {
           >
             TC
           </span>
-          <span className="font-bold text-white">Théo Créach</span>
+          <span className="font-bold text-white">Théo Créac'h</span>
         </button>
 
         {/* desktop links */}
@@ -74,6 +86,23 @@ const Nav = () => {
         </nav>
 
         <div className="flex items-center gap-1">
+          <button
+            onClick={onDownloadCV}
+            disabled={pdfBusy}
+            aria-label={language === "fr" ? "Télécharger le CV" : "Download CV"}
+            className="mr-1 inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-2 py-1.5 text-xs font-semibold text-gray-200 hover:bg-white/5 disabled:opacity-50 sm:px-3"
+          >
+            <FileDown className="h-3.5 w-3.5" style={{ color: secondaryColor }} />
+            <span className="hidden sm:inline">
+              {pdfBusy
+                ? language === "fr"
+                  ? "Génération…"
+                  : "Generating…"
+                : language === "fr"
+                ? "CV"
+                : "Resume"}
+            </span>
+          </button>
           <button
             onClick={toggleLanguage}
             className="rounded-lg px-2 py-1.5 font-mono text-xs text-gray-300 hover:bg-white/10"
@@ -115,6 +144,20 @@ const Nav = () => {
                 {l[language] || l.fr}
               </button>
             ))}
+            <button
+              onClick={onDownloadCV}
+              disabled={pdfBusy}
+              className="mt-1 flex items-center gap-2 rounded-lg border border-white/10 px-2 py-2.5 text-left text-sm font-semibold text-gray-200 hover:bg-white/5 disabled:opacity-50"
+            >
+              <FileDown className="h-4 w-4" style={{ color: secondaryColor }} />
+              {pdfBusy
+                ? language === "fr"
+                  ? "Génération…"
+                  : "Generating…"
+                : language === "fr"
+                ? "Télécharger le CV"
+                : "Download CV"}
+            </button>
           </nav>
         </div>
       )}

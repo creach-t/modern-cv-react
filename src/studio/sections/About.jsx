@@ -14,14 +14,14 @@ const COPY = {
     title: "Mon histoire",
     fallbackSubtitle: "Ce n'était pas un virage. C'était un retour.",
     s1: "projets en ligne",
-    s2: "auto-hébergés",
+    s2: "dépôts GitHub publics",
     s3: "technologies clés",
   },
   en: {
     title: "My story",
     fallbackSubtitle: "It wasn't a career switch. It was a homecoming.",
     s1: "live projects",
-    s2: "self-hosted",
+    s2: "public GitHub repos",
     s3: "core technologies",
   },
 };
@@ -36,7 +36,10 @@ const About = () => {
   const subtitle = story?.subtitle || t.fallbackSubtitle;
   const paragraphs = story?.paragraphs || [];
 
-  const projectCount = data?.projects?.length || 5;
+  const liveProjects = (data?.projects || []).filter((p) => p.display !== "archived");
+  const projectCount = liveProjects.length || 6;
+  const publicRepoCount =
+    liveProjects.reduce((n, p) => n + (p.github?.length || 0), 0) || 5;
   const coreSkills =
     data?.skills?.reduce(
       (n, cat) => n + cat.skills.filter((s) => s.level >= 3).length,
@@ -48,7 +51,10 @@ const About = () => {
       <div className="max-w-3xl">
         <Reveal stagger className="space-y-4 text-base leading-relaxed text-gray-300">
           {paragraphs.map((p, i) => (
-            <p key={i} className={i === 3 ? "font-medium text-white" : undefined}>
+            <p
+              key={i}
+              className={i === paragraphs.length - 1 ? "font-medium text-white" : undefined}
+            >
               {p}
             </p>
           ))}
@@ -57,7 +63,7 @@ const About = () => {
         <Reveal className="mt-8 grid grid-cols-3 gap-4">
           {[
             { v: projectCount, suffix: "", label: t.s1 },
-            { v: 100, suffix: "%", label: t.s2 },
+            { v: publicRepoCount, suffix: "", label: t.s2 },
             { v: coreSkills, suffix: "", label: t.s3 },
           ].map((s, i) => (
             <div

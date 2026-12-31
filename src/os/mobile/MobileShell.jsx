@@ -75,7 +75,7 @@ const MobileShell = () => {
         ) : (
           <div className="p-4">
             <div className="mb-4 mt-2">
-              <h1 className="text-xl font-bold">Théo Créach</h1>
+              <h1 className="text-xl font-bold">Théo Créac'h</h1>
               <p className="font-mono text-xs" style={{ color: secondaryColor }}>
                 full-stack js developer · self-hoster
               </p>

@@ -4,22 +4,18 @@
       "subtitle": "Ce n'était pas un virage. C'était un retour.",
       "bio": "Développeur full-stack JavaScript, arrivé au code après un détour par le commerce. En réalité, je bidouille des ordinateurs depuis mes 10 ans. Aujourd'hui, je conçois des applis React / Node et je les héberge moi-même sur mon serveur : Docker, CI/CD, Traefik.",
       "paragraphs": [
-        "À 10 ans, je passe déjà mes soirées à réparer l'ordinateur familial : bidouiller les drivers, fouiller les forums, poser des questions à des inconnus jusqu'à ce que ça remarche. Tout ce qui a des circuits finit démonté. À l'époque, je n'y vois rien d'extraordinaire. C'est juste normal.",
-        "Au lycée, je touche à l'électronique et à la robotique. Puis en 2010, mon BTS me met les mains dans le code pour de vrai : VBA, Java, PHP, HTML/CSS. J'aime les énigmes, les casse-têtes, les petits jeux que je bricole pour le plaisir. Le déclic est là. Je ne l'écoute simplement pas tout de suite.",
-        "Pendant des années, je bosse dans le commerce, et je m'y investis à fond. Co-responsable puis responsable d'un Naturalia à Paris, je manage une équipe de sept. On me confie même un magasin entier resté sans chef alors que je débute à peine : je le tiens seul, et il tourne. Côté technique, je ne lâche jamais : chez Bricoman, devenu Tecnomat, je code mes propres outils de chiffrage et je forme les équipes de toute la France au logiciel maison.",
-        "En 2024, j'arrête de tourner autour. Reconversion à l'école O'Clock, spécialisation JavaScript. Ce n'était pas un virage à 180°. Je revenais juste à ce que je faisais déjà, gamin, sur cet ordinateur familial. Sauf que cette fois, c'est mon métier.",
-        "Aujourd'hui, je développe des applis React / Node de bout en bout et je les héberge moi-même sur mon serveur. Le code et l'infra. Et je continue d'apprendre tous les jours. Au fond, c'est resté le même réflexe qu'à 10 ans."
+        "Depuis mes 10 ans, je démonte et je répare tout ce qui a des circuits. Ce réflexe ne m'a jamais quitté : en BTS, en 2010, le code devient sérieux, et j'y retrouve les mêmes énigmes à résoudre.",
+        "Des années durant, je donne tout dans le commerce : co-responsable puis responsable chez Naturalia, je manage une équipe de sept. Chez Bricoman, devenu Tecnomat, je ne lâche jamais la technique : je code mes propres outils de chiffrage et je forme les équipes de toute la France au logiciel maison.",
+        "En 2024, reconversion à l'école O'Clock. Ce n'était pas un virage à 180°, juste un retour à ce que je faisais déjà, gamin. Aujourd'hui, je développe des applis React / Node de bout en bout et je les héberge moi-même. Le même réflexe qu'à 10 ans."
       ]
     },
     "en": {
       "subtitle": "It wasn't a career switch. It was a homecoming.",
       "bio": "Full-stack JavaScript developer, came to code after a detour through retail. Truth is, I've been tinkering with computers since I was 10. Today I build React / Node apps and self-host them on my own server: Docker, CI/CD, Traefik.",
       "paragraphs": [
-        "At 10, I already spend my evenings fixing the family computer: tweaking drivers, digging through forums, asking strangers questions until it works again. Anything with a circuit ends up taken apart. At the time, I see nothing remarkable about it. It's just normal.",
-        "In high school I get into electronics and robotics. Then in 2010, my degree puts my hands in real code: VBA, Java, PHP, HTML/CSS. I love the puzzles, the brain-teasers, the little games I build for fun. The spark is there. I just don't act on it right away.",
-        "For years, I work in retail, and I give it everything. Co-manager then manager of a Naturalia in Paris, I run a team of seven. I'm even handed a whole store left without a lead while I'm barely starting out: I run it on my own, and it holds. On the technical side, I never let go: at Bricoman, now Tecnomat, I code my own quoting tools and train teams across France on the in-house software.",
-        "In 2024, I stop circling around it. Career switch at O'Clock, JavaScript specialization. It wasn't a 180° turn. I was just going back to what I already did as a kid on that family computer. Only this time, it's my job.",
-        "Today, I build React / Node apps end to end and self-host them on my own server. The code and the infra. And I keep learning every day. Deep down, it's still the same reflex I had at 10."
+        "Since I was 10, I've taken apart and fixed anything with a circuit. That reflex never left: in my degree, in 2010, code got serious, and I found the same puzzles to solve.",
+        "For years, I gave retail everything: co-manager then manager at Naturalia, running a team of seven. At Bricoman, now Tecnomat, I never let go of the technical side: I code my own quoting tools and train teams across France on the in-house software.",
+        "In 2024, career switch at O'Clock. It wasn't a 180° turn, just a return to what I already did as a kid. Today, I build React / Node apps end to end and self-host them. The same reflex I had at 10."
       ]
     }
   },

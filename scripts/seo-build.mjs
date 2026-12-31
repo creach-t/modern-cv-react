@@ -86,6 +86,7 @@ const projects = PROJECTS.map((cfg) => {
     imageId: d?.id || null,
     link,
     category: CATEGORY[cfg.slug],
+    training: Boolean(cfg.training),
   };
 });
 
@@ -259,22 +260,29 @@ const HUB = {
     "Tous les projets web de Théo Créac'h, développeur full-stack : boutique e-commerce, billetterie, jeux, recherche d'emploi et éditeur de dessin, tous en ligne.",
 };
 
+const projectCard = (p) => `<section class="card">
+<h2><a href="${p.path}">${esc(p.label)}</a></h2>
+<p><strong>${esc(p.value)}</strong></p>
+<p>${esc(p.summary)}</p>
+<p><a href="${p.path}">Lire la présentation de ${esc(p.label)}</a> · <a href="${p.link}">${esc(p.anchor)}</a></p>
+</section>`;
+
 const hubPage = () => {
+  const main = projects.filter((p) => !p.training);
+  const training = projects.filter((p) => p.training);
   const body = `
 <p class="crumb"><a href="/">Accueil</a> › Projets</p>
 <main>
 <h1>Mes projets web</h1>
 <p class="lead">Chaque projet est né d'un besoin ou d'une envie, et tous sont en ligne. Voici ce que chacun fait, pourquoi je l'ai construit et où l'essayer.</p>
-${projects
-  .map(
-    (p) => `<section class="card">
-<h2><a href="${p.path}">${esc(p.label)}</a></h2>
-<p><strong>${esc(p.value)}</strong></p>
-<p>${esc(p.summary)}</p>
-<p><a href="${p.path}">Lire la présentation de ${esc(p.label)}</a> · <a href="${p.link}">${esc(p.anchor)}</a></p>
-</section>`
-  )
-  .join("\n")}
+${main.map(projectCard).join("\n")}
+${
+  training.length
+    ? `<h2>Projets de formation</h2>
+<p>Réalisés pendant ma formation à O'Clock, pour apprendre en construisant une application complète de bout en bout.</p>
+${training.map(projectCard).join("\n")}`
+    : ""
+}
 </main>`;
   const ld = {
     "@context": "https://schema.org",
@@ -332,6 +340,17 @@ const homeStatic = () => {
 <section><h2>À propos</h2>${story.paragraphs.map((t) => `<p>${esc(t)}</p>`).join("")}</section>
 <section><h2>Projets</h2>
 ${projects
+  .filter((p) => !p.training)
+  .map(
+    (p) => `<article class="card"><h3><a href="${p.path}">${esc(p.label)}</a>, ${esc(p.value.toLowerCase())}</h3>
+<p>${esc(p.summary)}</p>
+<p><a href="${p.link}">${esc(p.anchor)}</a> · <a href="${p.path}">Lire la présentation de ${esc(p.label)}</a></p></article>`
+  )
+  .join("")}
+</section>
+<section><h2>Projets de formation</h2>
+${projects
+  .filter((p) => p.training)
   .map(
     (p) => `<article class="card"><h3><a href="${p.path}">${esc(p.label)}</a>, ${esc(p.value.toLowerCase())}</h3>
 <p>${esc(p.summary)}</p>

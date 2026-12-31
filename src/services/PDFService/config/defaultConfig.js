@@ -6,67 +6,67 @@
  */
 
 const defaultConfig = {
-    // Configuration générale du document
+    // Facteur d'échelle global (1 = taille nominale). Réduit automatiquement
+    // par index.js (shrink-to-fit) si le contenu dépasse une page.
+    scale: 1,
+
+    // Configuration générale du document. La page n'a pas de padding propre :
+    // la colonne de gauche (sidebar sombre) doit pouvoir toucher les bords ;
+    // chaque colonne gère sa propre marge interne (voir layoutManager.js).
     document: {
       size: 'A4',
-      padding: 12,
+      padding: 24,
       footer: {
         enabled: false,
       }
     },
-    
-    // Configuration du layout (disposition)
+
+    // Configuration du layout (disposition) : une sidebar sombre (identité,
+    // hard/soft skills, hobbies) en pleine hauteur à gauche, le contenu
+    // "carrière" en colonne principale claire à droite.
     layout: {
       type: 'multi-column', // 'single-column', 'multi-column', 'grid'
       columns: [
         {
-          width: '28%',
-          sections: ['skills', 'softSkills', 'hobbies']
+          width: '33%',
+          sections: ['header', 'skills', 'softSkills', 'hobbies']
         },
         {
-          width: '72%',
+          width: '67%',
           sections: ['experience', 'education', 'projects']
         }
       ],
-      commonSections: ['header'], // Sections qui s'étalent sur toutes les colonnes
-      spaceBetweenColumns: 8
+      commonSections: [], // Plus de bandeau plein-largeur : le header vit dans la sidebar
+      spaceBetweenColumns: 0
     },
-    
+
     // Configuration des sections individuelles
+    // Les sections n'ont plus de fond coloré : la hiérarchie vient de la
+    // typographie et des filets fins (voir BaseSection / sectionTitle),
+    // pas de blocs de couleur empilés.
     sections: {
       header: {
         visible: true,
         order: 0,
-        style: {
-          backgroundColor: '#f5f5f5'
-        },
+        style: {},
         options: {
           showProfilePicture: true,
           showContacts: true,
-          profilePictureSize: 60,
-          profilePictureBorderWidth: 2,
-          profilePictureBorderColor: 'white',
-          useFullSecondaryColor: true, // Utiliser la couleur secondaire pleine (sans transparence)
+          profilePictureSize: 56,
+          profilePictureBorderWidth: 1.5,
           contactItemStyle: 'flat', // 'pill', 'flat', 'underline'
-          contactIconSize: 16,
-          contactTextColor: 'auto', // 'auto', 'white', 'black', or any color code
-          contactItemPadding: 5
+          contactIconSize: 10
         }
       },
       skills: {
         visible: true,
         order: 1,
-        style: {
-          backgroundColor: '#f8f8f8',
-          padding: 5,
-          marginBottom: 5,
-          borderRadius: 4
-        },
+        style: {},
         options: {
           groupByCategory: true,
           showCategoryTitles: true,
           showIcons: true, // Afficher les icônes des compétences
-          iconSize: 16, // Taille des icônes
+          iconSize: 11, // Taille des icônes
           iconPosition: 'left', // Position des icônes ('left', 'right')
           density: 'normal' // 'compact', 'normal', 'spacious'
         }
@@ -74,12 +74,7 @@ const defaultConfig = {
       softSkills: {
         visible: true,
         order: 2,
-        style: {
-          backgroundColor: '#f9f9f9',
-          padding: 5,
-          marginBottom: 5,
-          borderRadius: 4
-        },
+        style: {},
         options: {
           showDescription: true,
           density: 'normal'
@@ -88,12 +83,7 @@ const defaultConfig = {
       projects: {
         visible: true,
         order: 3,
-        style: {
-          backgroundColor: '#f7f7f7',
-          padding: 5,
-          marginBottom: 5,
-          borderRadius: 4
-        },
+        style: {},
         options: {
           showDescription: true,
           showTechnologies: true,
@@ -104,13 +94,7 @@ const defaultConfig = {
       experience: {
         visible: true,
         order: 4,
-        style: {
-          backgroundColor: '#fcfcfc',
-          padding: 5,
-          marginBottom: 5,
-          borderRadius: 4,
-          borderLeft: '3pt solid #e0e0e0'
-        },
+        style: {},
         options: {
           showCompanyName: true,
           showJobTitle: true,
@@ -125,12 +109,7 @@ const defaultConfig = {
       hobbies: {
         visible: true,
         order: 6, // Ou l'ordre souhaité
-        style: {
-          backgroundColor: '#f9f9f9',
-          padding: 5,
-          marginBottom: 5,
-          borderRadius: 4
-        },
+        style: {},
         options: {
           density: 'normal'
         }
@@ -138,13 +117,7 @@ const defaultConfig = {
       education: {
         visible: true,
         order: 5,
-        style: {
-          backgroundColor: '#fafafa',
-          padding: 5,
-          marginBottom: 5,
-          borderRadius: 4,
-          borderLeft: '3pt solid #e8e8e8'
-        },
+        style: {},
         options: {
           showSchoolName: true,
           showDegree: true,
@@ -154,46 +127,47 @@ const defaultConfig = {
         }
       }
     },
-    
+
     // Configuration des styles et thèmes
     style: {
       theme: 'default', // 'default', 'dark', 'minimal', 'colorful'
       colors: {
-        primary: '#000000',
-        secondary: '#0077cc', // Default secondary color (accent)
+        primary: '#1a1a1a',
+        secondary: '#0077cc', // Couleur d'accent (remplacée par le color picker de l'app)
         text: {
-          primary: '#000000',
-          secondary: '#666666',
-          light: '#999999'
+          primary: '#1a1a1a',
+          secondary: '#5c5c5c',
+          light: '#8a8a8a'
         },
         background: {
           page: '#ffffff',
-          header: '#f5f5f5',
-          leftColumn: '#f8f8f8',
-          rightColumn: '#ffffff'
+          // Sidebar volontairement neutre (quasi noire) : l'accent reste
+          // lisible dessus quelle que soit la couleur choisie dans le color
+          // picker de l'app.
+          sidebar: '#16181d',
+          sidebarText: '#e7e8ea',
+          sidebarTextMuted: '#9497a0',
         }
       },
       fonts: {
         primary: 'Roboto',
-        secondary: 'Roboto',
-        heading: 'Roboto',
+        // Police d'appel (nom, titres de section, intitulés de poste) :
+        // condensée et en capitales, volontairement différente du corps de
+        // texte pour créer un vrai contraste typographique.
+        display: 'Oswald',
         sizes: {
-          sectionTitle: 14,
-          name: 20,
-          title: 11,
-          companyName: 10,
-          jobTitle: 9,
-          normal: 9,
-          small: 8
+          sectionTitle: 13,
+          name: 22,
+          title: 9.5,
+          companyName: 9.5,
+          jobTitle: 8.5,
+          normal: 8.5,
+          small: 7.5
         }
       },
       sectionTitle: {
         uppercase: true,
-        letterSpacing: 1,
-        borderBottom: true,
-        borderBottomWidth: 1,
-        paddingBottom: 3,
-        marginBottom: 5
+        letterSpacing: 1.2,
       }
     },
     

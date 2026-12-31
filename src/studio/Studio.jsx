@@ -33,7 +33,7 @@ const Studio = () => {
   const { language } = useLanguage();
   const { setMode } = useOS();
   const { fx, reducedMotion } = useDeviceTier();
-  const version = process.env.REACT_APP_VERSION || "dev";
+  const version = (process.env.REACT_APP_VERSION || "dev").substring(0, 7);
   const [pdfBusy, setPdfBusy] = useState(false);
 
   const onDownloadCV = async () => {

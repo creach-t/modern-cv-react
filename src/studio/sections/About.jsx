@@ -51,7 +51,10 @@ const About = () => {
       <div className="max-w-3xl">
         <Reveal stagger className="space-y-4 text-base leading-relaxed text-gray-300">
           {paragraphs.map((p, i) => (
-            <p key={i} className={i === 3 ? "font-medium text-white" : undefined}>
+            <p
+              key={i}
+              className={i === paragraphs.length - 1 ? "font-medium text-white" : undefined}
+            >
               {p}
             </p>
           ))}
